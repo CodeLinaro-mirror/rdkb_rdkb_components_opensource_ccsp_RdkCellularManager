@@ -956,6 +956,7 @@ Cellular_Interface_GetParamUlongValue
     )
 {    
     PCELLULAR_INTERFACE_INFO        pstInterfaceInfo = (PCELLULAR_INTERFACE_INFO)hInsContext;
+    PCELLULAR_INTERFACE_SERVING_INFO    pstServingInfo   = &(pstInterfaceInfo->stServingInfo);
 
     /* check the parameter name and return the corresponding value */
     if( AnscEqualString(ParamName, "Status", TRUE))   
@@ -994,6 +995,25 @@ Cellular_Interface_GetParamUlongValue
     if( AnscEqualString(ParamName, "RegistrationRetryTimer", TRUE))   
     {
         *puLong = pstInterfaceInfo->RegistrationRetryTimer;
+        return TRUE;
+    }
+
+    if( AnscEqualString(ParamName, "X_RDK_RAT", TRUE))   
+    {
+        *puLong = pstServingInfo->Rat;
+        return TRUE;
+    }
+
+    if( AnscEqualString(ParamName, "X_RDK_RFCN", TRUE))   
+    {
+        *puLong = pstServingInfo->Rfcn;
+        return TRUE;
+    }
+    
+    if( AnscEqualString(ParamName, "X_RDK_RadioEnvConditions", TRUE))   
+    {
+        pstInterfaceInfo->RadioEnvConditions = CellularMgr_GetRadioEnvConditions( );
+        *puLong = pstInterfaceInfo->RadioEnvConditions;
         return TRUE;
     }
 
@@ -1111,6 +1131,7 @@ Cellular_Interface_GetParamStringValue
     )
 {
     PCELLULAR_INTERFACE_INFO        pstInterfaceInfo = (PCELLULAR_INTERFACE_INFO)hInsContext;
+    PCELLULAR_INTERFACE_SERVING_INFO    pstServingInfo   = &(pstInterfaceInfo->stServingInfo);
 
     /* check the parameter name and return the corresponding value */
     if( AnscEqualString(ParamName, "Alias", TRUE))
@@ -1155,6 +1176,27 @@ Cellular_Interface_GetParamStringValue
         /* collect value */
 	CellularMgr_GetModemCurrentRadioTechnology( pstInterfaceInfo->CurrentAccessTechnology );
         AnscCopyString(pValue, pstInterfaceInfo->CurrentAccessTechnology);
+        return 0;
+    }
+
+    if( AnscEqualString(ParamName, "X_RDK_CellId", TRUE))
+    {
+        /* collect value */
+        AnscCopyString(pValue, pstServingInfo->CellId);
+        return 0;
+    }
+
+    if( AnscEqualString(ParamName, "X_RDK_PlmnId", TRUE))
+    {
+        /* collect value */
+        AnscCopyString(pValue, pstServingInfo->PlmnId);
+        return 0;
+    }
+
+    if( AnscEqualString(ParamName, "X_RDK_AreaCode", TRUE))
+    {
+        /* collect value */
+        AnscCopyString(pValue, pstServingInfo->AreaCode);
         return 0;
     }
 
@@ -1219,6 +1261,84 @@ Cellular_Interface_SetParamStringValue
         }   
 	else
 	   return FALSE;
+    }
+
+    return FALSE;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        BOOL
+        Cellular_Interface_GetParamIntValue
+            (   
+                ANSC_HANDLE                 hInsContext,
+                char*                       ParamName,
+                int*                        pInt
+            );
+
+    description:
+
+        This function is called to retrieve integer parameter value;
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                char*                       ParamName,
+                The parameter name;
+
+                int*                        pInt
+                The buffer of returned integer value;
+
+    return:     TRUE if succeeded.
+
+**********************************************************************/
+
+BOOL
+Cellular_Interface_GetParamIntValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        int*                        pInt
+    )
+{
+    PCELLULAR_INTERFACE_INFO            pstInterfaceInfo = (PCELLULAR_INTERFACE_INFO)hInsContext;
+    PCELLULAR_INTERFACE_SERVING_INFO    pstServingInfo   = &(pstInterfaceInfo->stServingInfo);
+
+    CellularMgr_RadioSignalGetSignalInfo( pstServingInfo );
+
+    /* check the parameter name and return the corresponding value */
+    if( AnscEqualString(ParamName, "RSSI", TRUE))
+    {
+        *pInt = pstServingInfo->Rssi;
+        return TRUE;
+    }
+
+    if( AnscEqualString(ParamName, "X_RDK_SNR", TRUE))
+    {
+        *pInt = pstServingInfo->Snr;
+        return TRUE;
+    }
+
+    if( AnscEqualString(ParamName, "RSRP", TRUE))
+    {
+        *pInt = pstServingInfo->Rsrp;
+        return TRUE;
+    }
+
+    if( AnscEqualString(ParamName, "RSRQ", TRUE))
+    {
+        *pInt = pstServingInfo->Rsrq;
+        return TRUE;
+    }
+
+    if( AnscEqualString(ParamName, "X_RDK_TRX", TRUE))
+    {
+        *pInt = pstServingInfo->Trx;
+        return TRUE;
     }
 
     return FALSE;
@@ -1912,239 +2032,6 @@ AvailableNetworks_GetParamStringValue
     {
         /* collect value */
         AnscCopyString(pValue, pstAvailableNetworks->Name);
-        return 0;
-    }
-
-    return -1;
-}
-
-/***********************************************************************
-
- APIs for Object:
-
-    Cellular.Interface.{i}.X_RDK_RadioSignal.
-
-    *  RadioSignal_GetParamUlongValue
-    *  RadioSignal_GetParamIntValue
-    *  RadioSignal_GetParamStringValue
-
-***********************************************************************/
-/**********************************************************************  
-
-    caller:     owner of this object 
-
-    prototype: 
-
-        BOOL
-        RadioSignal_GetParamUlongValue
-            (
-                ANSC_HANDLE                 hInsContext,
-                char*                       ParamName,
-                ULONG*                      puLong
-            );
-
-    description:
-
-        This function is called to retrieve ULONG parameter value; 
-
-    argument:   ANSC_HANDLE                 hInsContext,
-                The instance handle;
-
-                char*                       ParamName,
-                The parameter name;
-
-                ULONG*                      puLong
-                The buffer of returned ULONG value;
-
-    return:     TRUE if succeeded.
-
-**********************************************************************/
-BOOL
-RadioSignal_GetParamUlongValue
-    (
-        ANSC_HANDLE                 hInsContext,
-        char*                       ParamName,
-        ULONG*                      puLong
-    )
-{    
-    PCELLULAR_INTERFACE_INFO            pstInterfaceInfo = (PCELLULAR_INTERFACE_INFO)hInsContext;
-    PCELLULAR_INTERFACE_SERVING_INFO    pstServingInfo   = &(pstInterfaceInfo->stServingInfo);
-
-    CellularMgr_RadioSignalGetSignalInfo( pstServingInfo );
-
-    /* check the parameter name and return the corresponding value */
-    if( AnscEqualString(ParamName, "Rat", TRUE))   
-    {
-        *puLong = pstServingInfo->Rat;
-        return TRUE;
-    }
-
-    if( AnscEqualString(ParamName, "Rfcn", TRUE))   
-    {
-        *puLong = pstServingInfo->Rfcn;
-        return TRUE;
-    }
-    
-    if( AnscEqualString(ParamName, "RadioEnvConditions", TRUE))   
-    {
-        pstInterfaceInfo->RadioEnvConditions = CellularMgr_GetRadioEnvConditions( );
-        *puLong = pstInterfaceInfo->RadioEnvConditions;
-        return TRUE;
-    }
-
-    /* CcspTraceWarning(("Unsupported parameter '%s'\n", ParamName)); */
-    return FALSE;
-}
-
-/**********************************************************************
-
-    caller:     owner of this object
-
-    prototype:
-
-        BOOL
-        RadioSignal_GetParamIntValue
-            (   
-                ANSC_HANDLE                 hInsContext,
-                char*                       ParamName,
-                int*                        pInt
-            );
-
-    description:
-
-        This function is called to retrieve integer parameter value;
-
-    argument:   ANSC_HANDLE                 hInsContext,
-                The instance handle;
-
-                char*                       ParamName,
-                The parameter name;
-
-                int*                        pInt
-                The buffer of returned integer value;
-
-    return:     TRUE if succeeded.
-
-**********************************************************************/
-
-BOOL
-RadioSignal_GetParamIntValue
-    (
-        ANSC_HANDLE                 hInsContext,
-        char*                       ParamName,
-        int*                        pInt
-    )
-{
-    PCELLULAR_INTERFACE_INFO            pstInterfaceInfo = (PCELLULAR_INTERFACE_INFO)hInsContext;
-    PCELLULAR_INTERFACE_SERVING_INFO    pstServingInfo   = &(pstInterfaceInfo->stServingInfo);
-
-    CellularMgr_RadioSignalGetSignalInfo( pstServingInfo );
-
-    /* check the parameter name and return the corresponding value */
-    if( AnscEqualString(ParamName, "Rssi", TRUE))
-    {
-        *pInt = pstServingInfo->Rssi;
-        return TRUE;
-    }
-
-    if( AnscEqualString(ParamName, "Snr", TRUE))
-    {
-        *pInt = pstServingInfo->Snr;
-        return TRUE;
-    }
-
-    if( AnscEqualString(ParamName, "Rsrp", TRUE))
-    {
-        *pInt = pstServingInfo->Rsrp;
-        return TRUE;
-    }
-
-    if( AnscEqualString(ParamName, "Rsrq", TRUE))
-    {
-        *pInt = pstServingInfo->Rsrq;
-        return TRUE;
-    }
-
-    if( AnscEqualString(ParamName, "Trx", TRUE))
-    {
-        *pInt = pstServingInfo->Trx;
-        return TRUE;
-    }
-
-    return FALSE;
-}
-
-/**********************************************************************  
-
-    caller:     owner of this object 
-
-    prototype: 
-
-        ULONG
-        RadioSignal_GetParamStringValue
-            (
-                ANSC_HANDLE                 hInsContext,
-                char*                       ParamName,
-                char*                       pValue,
-                ULONG*                      pUlSize
-            );
-
-    description:
-
-        This function is called to retrieve string parameter value; 
-
-    argument:   ANSC_HANDLE                 hInsContext,
-                The instance handle;
-
-                char*                       ParamName,
-                The parameter name;
-
-                char*                       pValue,
-                The string value buffer;
-
-                ULONG*                      pUlSize
-                The buffer of length of string value;
-                Usually size of 1023 will be used.
-                If it's not big enough, put required size here and return 1;
-
-    return:     0 if succeeded;
-                1 if short of buffer size; (*pUlSize = required size)
-                -1 if not supported.
-
-**********************************************************************/
-ULONG
-RadioSignal_GetParamStringValue
-    (
-        ANSC_HANDLE                 hInsContext,
-        char*                       ParamName,
-        char*                       pValue,
-        ULONG*                      pUlSize
-    )
-{
-    PCELLULAR_INTERFACE_INFO            pstInterfaceInfo = (PCELLULAR_INTERFACE_INFO)hInsContext;
-    PCELLULAR_INTERFACE_SERVING_INFO    pstServingInfo   = &(pstInterfaceInfo->stServingInfo);
-
-    CellularMgr_RadioSignalGetSignalInfo( pstServingInfo );
-
-    /* check the parameter name and return the corresponding value */
-    if( AnscEqualString(ParamName, "CellId", TRUE))
-    {
-        /* collect value */
-        AnscCopyString(pValue, pstServingInfo->CellId);
-        return 0;
-    }
-
-    if( AnscEqualString(ParamName, "PlmnId", TRUE))
-    {
-        /* collect value */
-        AnscCopyString(pValue, pstServingInfo->PlmnId);
-        return 0;
-    }
-
-    if( AnscEqualString(ParamName, "AreaCode", TRUE))
-    {
-        /* collect value */
-        AnscCopyString(pValue, pstServingInfo->AreaCode);
         return 0;
     }
 

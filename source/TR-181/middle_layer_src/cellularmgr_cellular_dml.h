@@ -234,6 +234,14 @@ Cellular_Interface_SetParamStringValue
     );
 
 BOOL
+Cellular_Interface_GetParamIntValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        int*                        pInt
+    );
+    
+BOOL
 Cellular_Interface_Validate
     (
         ANSC_HANDLE                 hInsContext,
@@ -374,42 +382,6 @@ AvailableNetworks_GetParamStringValue
         char*                       ParamName,
         char*                       pValue,
         ULONG*                      pUlSize
-    );
-
-/***********************************************************************
-
- APIs for Object:
-
-    Cellular.Interface.{i}.X_RDK_RadioSignal.
-
-    *  RadioSignal_GetParamUlongValue
-    *  RadioSignal_GetParamIntValue
-    *  RadioSignal_GetParamStringValue
-
-***********************************************************************/
-BOOL
-RadioSignal_GetParamUlongValue
-    (
-        ANSC_HANDLE                 hInsContext,
-        char*                       ParamName,
-        ULONG*                      puLong
-    );
-
-ULONG
-RadioSignal_GetParamStringValue
-    (
-        ANSC_HANDLE                 hInsContext,
-        char*                       ParamName,
-        char*                       pValue,
-        ULONG*                      pUlSize
-    );
-
-BOOL
-RadioSignal_GetParamIntValue
-    (
-        ANSC_HANDLE                 hInsContext,
-        char*                       ParamName,
-        int*                        pInt
     );
 
 /***********************************************************************
