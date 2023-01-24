@@ -650,9 +650,11 @@ Firmware_GetParamStringValue
     if( AnscEqualString(ParamName, "CurrentImageVersion", TRUE))
     {
         /* collect value */
-        CellularMgr_GetModemFirmwareVersion(pstDmlCellular->CurrentImageVersion);
-        AnscCopyString(pValue, pstDmlCellular->CurrentImageVersion);
-        return 0;
+        if( RETURN_OK == CellularMgr_GetModemFirmwareVersion(pstDmlCellular->CurrentImageVersion))
+        {
+                AnscCopyString(pValue, pstDmlCellular->CurrentImageVersion);
+                return 0;
+        }
     }
 
     if( AnscEqualString(ParamName, "FallbackImageVersion", TRUE))
