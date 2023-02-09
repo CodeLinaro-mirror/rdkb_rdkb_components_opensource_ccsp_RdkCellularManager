@@ -61,6 +61,7 @@
 #include "msgpack.h"
 #include "base64.h"
 #include "cellularmgr_cellular_webconfig_api.h"
+#include <syscfg/syscfg.h>
 
 #if RBUS_BUILD_FLAG_ENABLE
 #include "cellularmgr_rbus_events.h"
@@ -329,7 +330,7 @@ ANSC_STATUS DmlCellularInitialize ( ANSC_HANDLE  hDml )
     /*
      * Initialize Interface DML
     */
-    pstDmlCellular->X_RDK_Enable                 = FALSE;
+    pstDmlCellular->X_RDK_Enable = FALSE;
     pstDmlCellular->X_RDK_Status                 = RDK_STATUS_DOWN;
     pstDmlCellular->X_RDK_ControlInterfaceStatus = CONTROL_STATUS_CLOSED;
     pstDmlCellular->X_RDK_DataInterfaceLink      = DATA_INTERFACE_LINK_RAW_IP;
@@ -946,7 +947,14 @@ int CellularMgr_SetModemEnable( BOOLEAN bEnable )
 #endif
 
     CellularMgrSMSetCellularEnable(bEnable);
-    return ( cellular_hal_set_modem_operating_configuration( ( TRUE == bEnable ) ?  CELLULAR_MODEM_SET_ONLINE : CELLULAR_MODEM_SET_OFFLINE ));
+    cellular_hal_set_modem_operating_configuration( ( TRUE == bEnable ) ?  CELLULAR_MODEM_SET_ONLINE : CELLULAR_MODEM_SET_OFFLINE );
+
+    if ((syscfg_set_commit(NULL, "cellularmgr_enable", (bEnable==TRUE)?"true":"false") != 0))
+    {
+        CcspTraceError(("%s syscfg_set failed  for X_RDK_Enable\n",__FUNCTION__));
+        return RETURN_ERROR;
+    }
+    return RETURN_OK;
 }
 
 int CellularMgr_GetModemIMEI( char *pcIMEI )
@@ -1352,4 +1360,10 @@ void CellularMgr_FactoryReset(void)
     {
         CcspTraceError(("%s : Failed to create thread due to returns error: %d\n", ret, __FUNCTION__));
     }
+
+    if (syscfg_set_commit(NULL, "cellularmgr_enable", "true") != 0)
+    {
+        CcspTraceError(("%s : syscfg_set failed\n", __FUNCTION__));
+    }
+
 }
