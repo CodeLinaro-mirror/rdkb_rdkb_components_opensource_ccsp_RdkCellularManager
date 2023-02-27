@@ -430,7 +430,7 @@ int cellular_hal_get_modem_firmware_version(char *firmware_version)
     {
         return RETURN_ERROR;
     }
-#elif QMI_SUPPORT
+#elif defined (QMI_SUPPORT)
     cellular_hal_qmi_get_modem_firmware_version( firmware_version );
 #endif
 
