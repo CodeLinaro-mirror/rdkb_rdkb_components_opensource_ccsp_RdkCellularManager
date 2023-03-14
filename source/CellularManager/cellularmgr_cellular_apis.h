@@ -86,6 +86,13 @@ typedef enum _CELLULAR_RADIO_ENV_CONDITIONS
 } 
 CELLULAR_RADIO_ENV_CONDITIONS;
 
+typedef enum _CELLULAR_RADIO_SIGNAL_SUBINFO
+{
+   SIGNAL_SUB_CACHE_VALUE = 0,
+   SIGNAL_NO_SUB_HAL_VALUE
+}
+CELLULAR_RADIO_SIGNAL_SUBINFO;
+
 typedef enum _CELLULAR_INTERFACE_ROAMING_STATUS
 {
    ROAMING_STATUS_HOME = 1,
@@ -206,6 +213,7 @@ _CELLULAR_INTERFACE_SERVING_INFO
    INT                                    Rsrp;
    INT                                    Rsrq;
    INT                                    Trx;
+   CELLULAR_RADIO_ENV_CONDITIONS          RadioEnvConditions;
 }
 CELLULAR_INTERFACE_SERVING_INFO,  *PCELLULAR_INTERFACE_SERVING_INFO;
 
@@ -349,7 +357,6 @@ _CELLULAR_INTERFACE_INFO
     ULONG                                       ulContextProfileNoOfEntries;
     PCELLULAR_INTERFACE_CONTEXTPROFILE_INFO     pstContextProfileInfo; 
     CELLULAR_INTERFACE_STATS_INFO               stStatsInfo;
-    CELLULAR_RADIO_ENV_CONDITIONS               RadioEnvConditions;
 }
 CELLULAR_INTERFACE_INFO,  *PCELLULAR_INTERFACE_INFO;
 
@@ -404,11 +411,11 @@ int CellularMgr_AccessPointDeleteProfile( PCELLULAR_INTERFACE_ACCESSPOINT_INFO p
 
 int CellularMgr_AccessPointModifyProfile( PCELLULAR_INTERFACE_ACCESSPOINT_INFO pstAPInfo );
 
-int CellularMgr_RadioSignalGetSignalInfo( CELLULAR_INTERFACE_SERVING_INFO *pstServingInfo );
-
 int CellularMgr_ServingSystemInfo( CELLULAR_INTERFACE_INFO  *pstInterfaceInfo, CELLULAR_INTERFACE_CONTEXTPROFILE_INFO *pstContextProfileInfo);
 
-CELLULAR_RADIO_ENV_CONDITIONS CellularMgr_GetRadioEnvConditions( void );
+CELLULAR_RADIO_SIGNAL_SUBINFO CellularMgr_GetRadioSignalSubsciptionStatus( void );
+
+int CellularMgr_GetRadioEnvConditions( CELLULAR_INTERFACE_SERVING_INFO *pstServingInfo, CELLULAR_RADIO_SIGNAL_SUBINFO signal );
 
 int CellularMgr_SetModemEnable( BOOLEAN bEnable );
 

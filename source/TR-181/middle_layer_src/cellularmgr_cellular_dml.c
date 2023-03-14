@@ -1012,8 +1012,8 @@ Cellular_Interface_GetParamUlongValue
     
     if( AnscEqualString(ParamName, "X_RDK_RadioEnvConditions", TRUE))   
     {
-        pstInterfaceInfo->RadioEnvConditions = CellularMgr_GetRadioEnvConditions( );
-        *puLong = pstInterfaceInfo->RadioEnvConditions;
+        CellularMgr_GetRadioEnvConditions( pstServingInfo, SIGNAL_NO_SUB_HAL_VALUE );
+        *puLong = pstServingInfo->RadioEnvConditions;
         return TRUE;
     }
 
@@ -1308,7 +1308,7 @@ Cellular_Interface_GetParamIntValue
     PCELLULAR_INTERFACE_INFO            pstInterfaceInfo = (PCELLULAR_INTERFACE_INFO)hInsContext;
     PCELLULAR_INTERFACE_SERVING_INFO    pstServingInfo   = &(pstInterfaceInfo->stServingInfo);
 
-    CellularMgr_RadioSignalGetSignalInfo( pstServingInfo );
+    CellularMgr_GetRadioEnvConditions( pstServingInfo, SIGNAL_NO_SUB_HAL_VALUE );
 
     /* check the parameter name and return the corresponding value */
     if( AnscEqualString(ParamName, "RSSI", TRUE))

@@ -65,6 +65,7 @@
 
 #if RBUS_BUILD_FLAG_ENABLE
 #include "cellularmgr_rbus_events.h"
+extern CellularMGR_rbusSubListSt gRBUSSubListSt;
 #endif
 /**********************************************************************
                 STRUCTURE AND CONSTANT DEFINITIONS
@@ -351,7 +352,6 @@ ANSC_STATUS DmlCellularInitialize ( ANSC_HANDLE  hDml )
         pstInterfaceInfo->Enable              = TRUE;
         pstInterfaceInfo->Status              = IF_DOWN;
         pstInterfaceInfo->X_RDK_RegisteredService = REGISTERED_SERVICE_NONE; 
-        pstInterfaceInfo->RadioEnvConditions     = RADIO_ENV_CONDITION_UNAVAILABLE;
         pstInterfaceInfo->stPlmnAccessInfo.RoamingStatus  = ROAMING_STATUS_HOME;
         pstInterfaceInfo->stPlmnAccessInfo.pstAvailableNetworks = NULL;
         /* Creating Dummy UICC Entry for more info refer AccessPoint Entry count comment */
@@ -788,10 +788,28 @@ int CellularMgr_AccessPointModifyProfile( PCELLULAR_INTERFACE_ACCESSPOINT_INFO p
     return RETURN_OK;
 }
 
-CELLULAR_RADIO_ENV_CONDITIONS CellularMgr_GetRadioEnvConditions( void ) 
+CELLULAR_RADIO_SIGNAL_SUBINFO CellularMgr_GetRadioSignalSubsciptionStatus( void )
+{
+    if( ( gRBUSSubListSt.stRadioSignal.RSSISubFlag ) ||
+        ( gRBUSSubListSt.stRadioSignal.SNRSubFlag ) ||
+        ( gRBUSSubListSt.stRadioSignal.RSRPSubFlag ) || 
+        ( gRBUSSubListSt.stRadioSignal.RSRQSubFlag ) || 
+        ( gRBUSSubListSt.stRadioSignal.TRXSubFlag ) ||
+        ( gRBUSSubListSt.stRadioSignal.RadioEnvCondSubFlag ) )
+    {
+        return SIGNAL_SUB_CACHE_VALUE;
+    }
+    else
+    {
+        return SIGNAL_NO_SUB_HAL_VALUE;
+    }
+}
+
+int CellularMgr_GetRadioEnvConditions( CELLULAR_INTERFACE_SERVING_INFO *pstServingInfo, CELLULAR_RADIO_SIGNAL_SUBINFO signal )
 {
     CELLULAR_RDK_STATUS            enRDKStatus = (CELLULAR_RDK_STATUS)CellularMgrSMGetCurrentState( );
-    CELLULAR_RADIO_ENV_CONDITIONS  enRadioEnvCondition;
+    static CELLULAR_RADIO_ENV_CONDITIONS  enRadioEnvCondition = RADIO_ENV_CONDITION_UNAVAILABLE;
+    static CellularSignalInfoStruct stSignalInfo = { 0 };
     
     switch( enRDKStatus )
     {
@@ -799,81 +817,80 @@ CELLULAR_RADIO_ENV_CONDITIONS CellularMgr_GetRadioEnvConditions( void )
         case RDK_STATUS_DEACTIVATED:
         case RDK_STATUS_DEREGISTERED:
         {
-            enRadioEnvCondition = RADIO_ENV_CONDITION_UNAVAILABLE;
+            pstServingInfo->RadioEnvConditions = RADIO_ENV_CONDITION_UNAVAILABLE;
         }
         break;
 
         case RDK_STATUS_REGISTERED:
         case RDK_STATUS_CONNECTED:
         {
-            CellularSignalInfoStruct stSignalInfo = { 0 };
-
             /*
             * EXCELLENT : ( RSRP > -85 )
             * GOOD:   (-85  >=  RSRP >  -95) 
             * FAIR:   (-95  >=  RSRP >  -105) 
             * POOR:   (-105 >= RSRP > -115) 
             */
-
-            if( RETURN_OK == cellular_hal_get_signal_info( &stSignalInfo ) )
+            if ( signal == SIGNAL_SUB_CACHE_VALUE )
             {
-                if( stSignalInfo.RSRP == 0 )
-                {
-                    enRadioEnvCondition = RADIO_ENV_CONDITION_UNAVAILABLE;
-                }
-                else
-                {
-                    if( stSignalInfo.RSRP > CELLULAR_RADIO_ENV_EXCELLENT_THRESHOLD )
-                    {
-                        enRadioEnvCondition = RADIO_ENV_CONDITION_EXCELLENT;
-                    }
-                    else if( ( CELLULAR_RADIO_ENV_GOOD_THRESHOLD_HIGH >= stSignalInfo.RSRP ) && ( stSignalInfo.RSRP > CELLULAR_RADIO_ENV_GOOD_THRESHOLD_LOW ) )
-                    {
-                        enRadioEnvCondition = RADIO_ENV_CONDITION_GOOD;
-                    }
-                    else if( ( CELLULAR_RADIO_ENV_FAIR_THRESHOLD_HIGH >= stSignalInfo.RSRP ) && ( stSignalInfo.RSRP > CELLULAR_RADIO_ENV_FAIR_THRESHOLD_LOW ) )
-                    {
-                        enRadioEnvCondition = RADIO_ENV_CONDITION_FAIR;
-                    }
-                    else if( ( CELLULAR_RADIO_ENV_POOR_THRESHOLD_HIGH >= stSignalInfo.RSRP ) && ( stSignalInfo.RSRP > CELLULAR_RADIO_ENV_POOR_THRESHOLD_LOW ) )
-                    {
-                        enRadioEnvCondition = RADIO_ENV_CONDITION_POOR;
-                    }
-                    else
-                    {
-                        enRadioEnvCondition = RADIO_ENV_CONDITION_POOR;
-                    }
-                }
+                pstServingInfo->Rssi   = stSignalInfo.RSSI;
+                pstServingInfo->Snr    = stSignalInfo.SNR;
+                pstServingInfo->Rsrp   = stSignalInfo.RSRP;
+                pstServingInfo->Rsrq   = stSignalInfo.RSRQ;
+                pstServingInfo->Trx    = stSignalInfo.TXPower;
+                pstServingInfo->RadioEnvConditions  = enRadioEnvCondition;
             }
             else
             {
-                enRadioEnvCondition = RADIO_ENV_CONDITION_UNAVAILABLE;
+                if( RETURN_OK == cellular_hal_get_signal_info( &stSignalInfo ) )
+                {
+                    pstServingInfo->Rssi   = stSignalInfo.RSSI;
+                    pstServingInfo->Snr    = stSignalInfo.SNR;
+                    pstServingInfo->Rsrp   = stSignalInfo.RSRP;
+                    pstServingInfo->Rsrq   = stSignalInfo.RSRQ;
+                    pstServingInfo->Trx    = stSignalInfo.TXPower;
+
+                    if( stSignalInfo.RSRP == 0 )
+                    {
+                        enRadioEnvCondition = RADIO_ENV_CONDITION_UNAVAILABLE;
+                    }
+                    else
+                    {
+                        if( stSignalInfo.RSRP > CELLULAR_RADIO_ENV_EXCELLENT_THRESHOLD )
+                        {
+                            enRadioEnvCondition = RADIO_ENV_CONDITION_EXCELLENT;
+                        }
+                        else if( ( CELLULAR_RADIO_ENV_GOOD_THRESHOLD_HIGH >= stSignalInfo.RSRP ) && ( stSignalInfo.RSRP > CELLULAR_RADIO_ENV_GOOD_THRESHOLD_LOW ) )
+                        {
+                            enRadioEnvCondition = RADIO_ENV_CONDITION_GOOD;
+                        }
+                        else if( ( CELLULAR_RADIO_ENV_FAIR_THRESHOLD_HIGH >= stSignalInfo.RSRP ) && ( stSignalInfo.RSRP > CELLULAR_RADIO_ENV_FAIR_THRESHOLD_LOW ) )
+                        {
+                            enRadioEnvCondition = RADIO_ENV_CONDITION_FAIR;
+                        }
+                        else if( ( CELLULAR_RADIO_ENV_POOR_THRESHOLD_HIGH >= stSignalInfo.RSRP ) && ( stSignalInfo.RSRP > CELLULAR_RADIO_ENV_POOR_THRESHOLD_LOW ) )
+                        {
+                            enRadioEnvCondition = RADIO_ENV_CONDITION_POOR;
+                        }
+                        else
+                        {
+                            enRadioEnvCondition = RADIO_ENV_CONDITION_POOR;
+                        }
+                    }
+                    pstServingInfo->RadioEnvConditions  = enRadioEnvCondition;
+                }
+                else
+                {
+                    pstServingInfo->RadioEnvConditions  = RADIO_ENV_CONDITION_UNAVAILABLE;
+                }
             }
         }
         break;
 
         default:
         {
-            enRadioEnvCondition = RADIO_ENV_CONDITION_UNAVAILABLE;
+            pstServingInfo->RadioEnvConditions  = RADIO_ENV_CONDITION_UNAVAILABLE;
         }
     }
-
-    return enRadioEnvCondition;
-}
-
-int CellularMgr_RadioSignalGetSignalInfo( CELLULAR_INTERFACE_SERVING_INFO *pstServingInfo )
-{
-    CellularSignalInfoStruct stSignalInfo = { 0 };
-
-    if( RETURN_OK == cellular_hal_get_signal_info( &stSignalInfo ) )
-    {
-        pstServingInfo->Rssi   = stSignalInfo.RSSI;
-        pstServingInfo->Snr    = stSignalInfo.SNR;
-        pstServingInfo->Rsrp   = stSignalInfo.RSRP;
-        pstServingInfo->Rsrq   = stSignalInfo.RSRQ;
-        pstServingInfo->Trx    = stSignalInfo.TXPower;
-    }
-
     return RETURN_OK;
 }
 

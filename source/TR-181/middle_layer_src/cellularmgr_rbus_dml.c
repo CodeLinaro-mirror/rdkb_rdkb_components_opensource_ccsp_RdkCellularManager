@@ -824,24 +824,26 @@ static rbusError_t Cellular_Interface_GetParamStringValue_rbus(rbusHandle_t hand
     }
     else if(strcmp(context.name, "X_RDK_RadioEnvConditions") == 0)
     {
-        pstInterfaceInfo->RadioEnvConditions = CellularMgr_GetRadioEnvConditions( );
-        if (pstInterfaceInfo->RadioEnvConditions == RADIO_ENV_CONDITION_EXCELLENT)
+        CELLULAR_RADIO_SIGNAL_SUBINFO signal = CellularMgr_GetRadioSignalSubsciptionStatus( );
+        CellularMgr_GetRadioEnvConditions( pstServingInfo, signal );
+
+        if (pstServingInfo->RadioEnvConditions == RADIO_ENV_CONDITION_EXCELLENT)
         {
             rbusProperty_SetString(property, "EXCELLENT");
         }
-        else if (pstInterfaceInfo->RadioEnvConditions == RADIO_ENV_CONDITION_GOOD)
+        else if (pstServingInfo->RadioEnvConditions == RADIO_ENV_CONDITION_GOOD)
         {
             rbusProperty_SetString(property, "GOOD");
         }
-        else if (pstInterfaceInfo->RadioEnvConditions == RADIO_ENV_CONDITION_FAIR)
+        else if (pstServingInfo->RadioEnvConditions == RADIO_ENV_CONDITION_FAIR)
         {
             rbusProperty_SetString(property, "FAIR");
         }
-        else if (pstInterfaceInfo->RadioEnvConditions == RADIO_ENV_CONDITION_POOR)
+        else if (pstServingInfo->RadioEnvConditions == RADIO_ENV_CONDITION_POOR)
         {
             rbusProperty_SetString(property, "POOR");
         }
-        else if (pstInterfaceInfo->RadioEnvConditions == RADIO_ENV_CONDITION_UNAVAILABLE)
+        else if (pstServingInfo->RadioEnvConditions == RADIO_ENV_CONDITION_UNAVAILABLE)
         {
             rbusProperty_SetString(property, "UNAVAILABLE");
         }
@@ -1013,7 +1015,8 @@ rbusError_t Cellular_Interface_GetParamIntValue_rbus(rbusHandle_t handle, rbusPr
         return RBUS_ERROR_BUS_ERROR;
     }
 
-    CellularMgr_RadioSignalGetSignalInfo( pstServingInfo );
+    CELLULAR_RADIO_SIGNAL_SUBINFO signal = CellularMgr_GetRadioSignalSubsciptionStatus( );
+    CellularMgr_GetRadioEnvConditions( pstServingInfo, signal );
 
     if(strcmp(context.name, "RSSI") == 0)
     {

@@ -78,7 +78,6 @@ static void CellularMgr_ConvertEnumToString(void* EnumValue, CellularMGR_EnumToS
 void* CellularMgr_RBUS_Events_Monitor_Thread( void *arg )
 {
     CELLULAR_INTERFACE_SERVING_INFO  stBackupServingInfo  = {0};
-    CELLULAR_RADIO_ENV_CONDITIONS    enPrevValue = RADIO_ENV_CONDITION_UNAVAILABLE;
     CELLULAR_RDK_STATUS              enPrevRdkStatusValue = RDK_STATUS_DOWN;
     PCELLULARMGR_CELLULAR_DATA  pMyObject =  (PCELLULARMGR_CELLULAR_DATA) arg;
     PCELLULAR_DML_INFO  pstDmlCellular =  (PCELLULAR_DML_INFO) pMyObject->pstDmlCellular;
@@ -96,50 +95,6 @@ void* CellularMgr_RBUS_Events_Monitor_Thread( void *arg )
         /* Fetching Cellular Current State */
         CELLULAR_RDK_STATUS  X_RDK_Status = CellularMgrSMGetCurrentState( );
         int i;
-
-        //When it is changing we need to publish if subscribed by others
-        if( gRBUSSubListSt.stRadioSignal.RadioEnvCondSubFlag )
-        {
-            CELLULAR_RADIO_ENV_CONDITIONS enCurrentValue = CellularMgr_GetRadioEnvConditions( );
-            BOOL bIsNeedToPublish = FALSE;
-
-            if( gRBUSSubListSt.stRadioSignal.RadioEnvCondSubInterval )
-            {
-                gRBUSSubListSt.stRadioSignal.RadioEnvCondLapsedCounterTimer += RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL;
-
-                if( gRBUSSubListSt.stRadioSignal.RadioEnvCondLapsedCounterTimer >= gRBUSSubListSt.stRadioSignal.RadioEnvCondSubInterval )
-                {
-                    gRBUSSubListSt.stRadioSignal.RadioEnvCondLapsedCounterTimer = 0;
-                    bIsNeedToPublish = TRUE;
-                }
-            }
-            else 
-            {
-                if ( enPrevValue != enCurrentValue  )
-                {
-                    bIsNeedToPublish = TRUE;
-                }
-            }
-
-            if ( bIsNeedToPublish )
-            {
-                char acTmpPrevValue[32] = {0},
-                     acTmpCurValue[32]  = {0},
-                     acTmpParamName[256] = {0};
-
-                CellularMgr_ConvertEnumToString((void*)&enPrevValue,ENUM_RADIOENVCONDITIONS,acTmpPrevValue);
-                CellularMgr_ConvertEnumToString((void*)&enCurrentValue,ENUM_RADIOENVCONDITIONS,acTmpCurValue);
-                enPrevValue = enCurrentValue;
-
-                for( i = 0; i < pstDmlCellular->ulInterfaceNoEntries; i++ )
-                {
-                    snprintf(acTmpParamName, sizeof(acTmpParamName), CELLULARMGR_INFACE_RADIOSIGNAL_RADIOENVCONDITIONS, i + 1);
-
-                    CcspTraceInfo(("%s-%d: Publish DM(%s) Prev(%s) Current(%s) Value(%d)\n",__FUNCTION__, __LINE__, acTmpParamName,acTmpPrevValue,acTmpCurValue,enCurrentValue));
-                    CellularMgr_Rbus_String_EventPublish_OnValueChange(acTmpParamName, acTmpPrevValue, acTmpCurValue, RBUS_STRING);
-                }
-            }
-        }
 
         if( gRBUSSubListSt.X_RDK_StatusSubFlag )
         {
@@ -164,11 +119,8 @@ void* CellularMgr_RBUS_Events_Monitor_Thread( void *arg )
         }
 
         /* If there is no subscription then no need to proceed further */
-        if( ( !gRBUSSubListSt.stRadioSignal.RSSISubFlag ) &&
-            ( !gRBUSSubListSt.stRadioSignal.SNRSubFlag ) &&
-            ( !gRBUSSubListSt.stRadioSignal.RSRPSubFlag ) && 
-            ( !gRBUSSubListSt.stRadioSignal.RSRQSubFlag ) && 
-            ( !gRBUSSubListSt.stRadioSignal.TRXSubFlag )  )
+        CELLULAR_RADIO_SIGNAL_SUBINFO signal = CellularMgr_GetRadioSignalSubsciptionStatus( );
+        if ( signal == SIGNAL_NO_SUB_HAL_VALUE )
         {
             continue;
         }
@@ -179,11 +131,50 @@ void* CellularMgr_RBUS_Events_Monitor_Thread( void *arg )
             CELLULAR_INTERFACE_SERVING_INFO stCurrentServingInfo  = {0};
 
             //Fetch latest signal information from HAL
-            CellularMgr_RadioSignalGetSignalInfo( &stCurrentServingInfo );
+            CellularMgr_GetRadioEnvConditions( &stCurrentServingInfo, SIGNAL_NO_SUB_HAL_VALUE );
 
             for( i = 0; i < pstDmlCellular->ulInterfaceNoEntries; i++ )
             {
                 //When it is changing we need to publish if subscribed by others
+                if( gRBUSSubListSt.stRadioSignal.RadioEnvCondSubFlag )
+                {
+                    BOOL bIsNeedToPublish = FALSE;
+
+                    if( gRBUSSubListSt.stRadioSignal.RadioEnvCondSubInterval )
+                    {
+                        gRBUSSubListSt.stRadioSignal.RadioEnvCondLapsedCounterTimer += RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL;
+
+                        if( gRBUSSubListSt.stRadioSignal.RadioEnvCondLapsedCounterTimer >= gRBUSSubListSt.stRadioSignal.RadioEnvCondSubInterval )
+                        {
+                            gRBUSSubListSt.stRadioSignal.RadioEnvCondLapsedCounterTimer = 0;
+                            bIsNeedToPublish = TRUE;
+                        }
+                    }
+                    else 
+                    {
+                        if ( stBackupServingInfo.RadioEnvConditions != stCurrentServingInfo.RadioEnvConditions )
+                        {
+                            bIsNeedToPublish = TRUE;
+                        }
+                    }
+
+                    if ( bIsNeedToPublish )
+                    {
+                        char acTmpPrevValue[32] = {0},
+                            acTmpCurValue[32]  = {0},
+                            acTmpParamName[256] = {0};
+
+                        CellularMgr_ConvertEnumToString((void*)&stBackupServingInfo.RadioEnvConditions,ENUM_RADIOENVCONDITIONS,acTmpPrevValue);
+                        CellularMgr_ConvertEnumToString((void*)&stCurrentServingInfo.RadioEnvConditions,ENUM_RADIOENVCONDITIONS,acTmpCurValue);
+                        stBackupServingInfo.RadioEnvConditions = stCurrentServingInfo.RadioEnvConditions;
+
+                        snprintf(acTmpParamName, sizeof(acTmpParamName), CELLULARMGR_INFACE_RADIOSIGNAL_RADIOENVCONDITIONS, i + 1);
+
+                        CcspTraceInfo(("%s-%d: Publish DM(%s) Prev(%s) Current(%s) Value(%d)\n",__FUNCTION__, __LINE__, acTmpParamName,acTmpPrevValue,acTmpCurValue,stCurrentServingInfo.RadioEnvConditions));
+                        CellularMgr_Rbus_String_EventPublish_OnValueChange(acTmpParamName, acTmpPrevValue, acTmpCurValue, RBUS_STRING);
+                    }
+                }
+
                 if( gRBUSSubListSt.stRadioSignal.RSSISubFlag )
                 {
                     BOOL bIsNeedToPublish = FALSE;
