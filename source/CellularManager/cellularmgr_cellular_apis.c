@@ -964,7 +964,10 @@ int CellularMgr_SetModemEnable( BOOLEAN bEnable )
 #endif
 
     CellularMgrSMSetCellularEnable(bEnable);
-    cellular_hal_set_modem_operating_configuration( ( TRUE == bEnable ) ?  CELLULAR_MODEM_SET_ONLINE : CELLULAR_MODEM_SET_OFFLINE );
+    if( RETURN_OK != cellular_hal_set_modem_operating_configuration( ( TRUE == bEnable ) ?  CELLULAR_MODEM_SET_ONLINE : CELLULAR_MODEM_SET_OFFLINE ))
+    {
+        return RETURN_ERROR;
+    }
 
     if ((syscfg_set_commit(NULL, "cellularmgr_enable", (bEnable==TRUE)?"true":"false") != 0))
     {
