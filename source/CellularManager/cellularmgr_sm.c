@@ -23,6 +23,8 @@
 #include "cellularmgr_cellular_apis.h"
 #include "cellular_hal_qmi_apis.h"
 
+#include "secure_wrapper.h"
+
 #if RBUS_BUILD_FLAG_ENABLE
 #include "cellularmgr_rbus_events.h"
 #endif
@@ -273,6 +275,7 @@ int CellularMgrIPReadyCBForSM( CellularIPStruct *pstIPStruct, CellularDeviceIPRe
 {   
     char str_value[32];
     char dns_buf[256] = {0};
+    int ret= RETURN_OK;
     if( NULL == pstIPStruct )
     {
         CcspTraceInfo(("%s - IP Information not available\n", __FUNCTION__));
@@ -312,7 +315,8 @@ int CellularMgrIPReadyCBForSM( CellularIPStruct *pstIPStruct, CellularDeviceIPRe
            memcpy(&gpstCellularPolicyCtrl->stIPv4Info, pstIPStruct, sizeof(CellularIPStruct));
         }
 
-	//Set associated sysevents
+       v_secure_system("ifconfig wwan0 %s netmask %s mtu %d up", pstIPStruct->IPAddress,pstIPStruct->SubnetMask,pstIPStruct->MTUSize);
+
         if(sysevent_fd >= 0)
         {
             sysevent_set(sysevent_fd, sysevent_token,SYSEVENT_CM_WAN_V4_SUBNET, pstIPStruct->SubnetMask, 0);
@@ -323,9 +327,7 @@ int CellularMgrIPReadyCBForSM( CellularIPStruct *pstIPStruct, CellularDeviceIPRe
             sysevent_set(sysevent_fd, sysevent_token,SYSEVENT_IPV4_NAMESERVER,dns_buf, 0);
             snprintf(str_value, sizeof(str_value), "%d", pstIPStruct->MTUSize);
             sysevent_set(sysevent_fd, sysevent_token,SYSEVENT_CM_WAN_V4_MTU,str_value, 0);
-            sysevent_set(sysevent_fd, sysevent_token,SYSEVENT_CM_WAN_V4_IPADDR, pstIPStruct->IPAddress, 0);
-	}
-
+       }
     }
     else
     {
@@ -341,7 +343,8 @@ int CellularMgrIPReadyCBForSM( CellularIPStruct *pstIPStruct, CellularDeviceIPRe
            memcpy(&gpstCellularPolicyCtrl->stIPv6Info, pstIPStruct, sizeof(CellularIPStruct));
         }
 
-	//Set associated sysevents
+       v_secure_system("ifconfig wwan0 %s mtu %d up", pstIPStruct->IPAddress,pstIPStruct->MTUSize);
+
         if(sysevent_fd >= 0)
         {
             sysevent_set(sysevent_fd, sysevent_token,SYSEVENT_CM_WAN_V6_GWADDR, pstIPStruct->DefaultGateWay, 0);
@@ -351,18 +354,41 @@ int CellularMgrIPReadyCBForSM( CellularIPStruct *pstIPStruct, CellularDeviceIPRe
             sysevent_set(sysevent_fd, sysevent_token,SYSEVENT_IPV6_NAMESERVER,dns_buf, 0);
             snprintf(str_value, sizeof(str_value), "%d", pstIPStruct->MTUSize);
             sysevent_set(sysevent_fd, sysevent_token,SYSEVENT_CM_WAN_V6_MTU,str_value, 0);
-            sysevent_set(sysevent_fd, sysevent_token,SYSEVENT_CM_WAN_V6_IPADDR, pstIPStruct->IPAddress, 0);
-	}
-
+        }
     }
+
+    CcspTraceInfo(("%s - Updating link status to UP for this '%s' interface \n", __FUNCTION__, gpstCellularPolicyCtrl->acWANIfName));
+    if ( CellularMgrUpdateLinkStatus (gpstCellularPolicyCtrl->acWANIfName, UP_STR) != RETURN_OK)
+    {
+        CcspTraceInfo(("%s %d: Failed to set LinkStatus in Interface table\n", __FUNCTION__, __LINE__));
+    } 
+//    sleep(3);
 
     //Need to inform all ip details to WAN manager
     if ( CellularMgr_Util_SendIPToWanMgr( pstIPStruct ) != RETURN_OK ) 
     {
         CcspTraceError(("%s - Failed to send IP info to WanManager \n", __FUNCTION__));
-        return RETURN_ERROR;
-    }
+        ret = RETURN_ERROR;
+    }     
+    
+    if( CELLULAR_NETWORK_IP_FAMILY_IPV4 == pstIPStruct->IPType )
+    {
+        //Set associated sysevents
+        CcspTraceInfo(("%s %d: enabling forwarding on v4\n", __FUNCTION__, __LINE__));
+        system("conntrack -F"); 
+        sleep(1);
+        system("sysctl -w net.ipv4.conf.brWAN.forwarding=1 ; conntrack -F");
+        sysevent_set(sysevent_fd, sysevent_token,SYSEVENT_CM_WAN_V4_IPADDR, pstIPStruct->IPAddress, 0);
 
+    }
+    else
+    {
+    //Set associated sysevents
+        CcspTraceInfo(("%s %d: enabling forwarding on v6\n", __FUNCTION__, __LINE__));
+        sleep(1);
+        system("sysctl -w net.ipv6.conf.brWAN.forwarding=1");
+        sysevent_set(sysevent_fd, sysevent_token,SYSEVENT_CM_WAN_V6_IPADDR, pstIPStruct->IPAddress, 0);
+    }
     return RETURN_OK;
 }
 
@@ -537,13 +563,13 @@ static CellularPolicySmState_t TransitionDown( void )
         CcspTraceInfo(("%s %d: Failed to set PhyStatus in Interface table\n", __FUNCTION__, __LINE__));
     }
 
+
     //LinkStatus should be down
     CcspTraceInfo(("%s - Updating link status to Down for this '%s' interface \n", __FUNCTION__, gpstCellularPolicyCtrl->acWANIfName));
     if ( CellularMgrUpdateLinkStatus (gpstCellularPolicyCtrl->acWANIfName, DOWN_STR) != RETURN_OK)
     {
         CcspTraceInfo(("%s %d: Failed to set LinkStatus in Interface table\n", __FUNCTION__, __LINE__));
-    }
-
+    }      
     return CELLULAR_STATE_DOWN;
 }
 
@@ -557,6 +583,7 @@ static CellularPolicySmState_t TransitionDeactivated( void )
     {
         CcspTraceInfo(("%s %d: Failed to set PhyStatus in Interface table\n", __FUNCTION__, __LINE__));
     }
+
 
     //LinkStatus should be down
     CcspTraceInfo(("%s - Updating link status to Down for this '%s' interface \n", __FUNCTION__, gpstCellularPolicyCtrl->acWANIfName));
@@ -633,22 +660,22 @@ static CellularPolicySmState_t TransitionRegisteredStartNetwork( void )
 {
     CellularNetworkCBStruct stNetworkCB = {0};
 
-    //LinkStatus should be Up
+/*
     CcspTraceInfo(("%s - Updating link status to UP for this '%s' interface \n", __FUNCTION__, gpstCellularPolicyCtrl->acWANIfName));
     if ( CellularMgrUpdateLinkStatus (gpstCellularPolicyCtrl->acWANIfName, UP_STR) != RETURN_OK)
     {
         CcspTraceInfo(("%s %d: Failed to set LinkStatus in Interface table\n", __FUNCTION__, __LINE__));
     }
 
-    /*
+    
      * Provided Delay,
      * Needs to give some delay before starting network since WanManager needs to settle in Optaining IP address 
      * state to receive lease information since WAN manager won't start DHCP client so that should be provide some delay
-     * here to avoid syncrhonization issue between cellular and wan manager states
-     */   
-    
+     * here to avoid syncrhonization issue between cellular and wan manager states 
+        
      sleep(3);
 
+*/
     //Request to start Network IPv4
     if( ( CELLULAR_PDP_TYPE_IPV4 == gpstCellularPolicyCtrl->enPDPTypeForSelectedProfile ) || 
         ( CELLULAR_PDP_TYPE_IPV4_OR_IPV6 == gpstCellularPolicyCtrl->enPDPTypeForSelectedProfile )
@@ -682,7 +709,6 @@ static CellularPolicySmState_t TransitionRegisteredStartNetwork( void )
         CcspTraceInfo(("%s %d - Starting IPv6 Network\n", __FUNCTION__, __LINE__));
         cellular_hal_start_network( CELLULAR_NETWORK_IP_FAMILY_IPV6, NULL, &stNetworkCB );
     }
-
     return CELLULAR_STATE_REGISTERED;
 }
 
@@ -694,7 +720,21 @@ static CellularPolicySmState_t TransitionConnected( void )
 }
 
 static CellularPolicySmState_t TransitionConnectedStopNetwork( void )
-{
+{    
+    CcspTraceInfo(("%s %d: Link status to DOWN for wwan0\n", __FUNCTION__, __LINE__));
+    v_secure_system("ip link set dev wwan0 down");
+
+    CcspTraceInfo(("%s %d: Flush both IPv4 & IPv6\n", __FUNCTION__, __LINE__));
+    v_secure_system("ip addr flush dev wwan0");
+    v_secure_system("ip -6 addr flush dev wwan0");
+
+    CcspTraceInfo(("%s %d: disabling forwarding\n", __FUNCTION__, __LINE__));
+    system("sysctl -w net.ipv4.conf.brWAN.forwarding=0 ;sysctl -w net.ipv6.conf.brWAN.forwarding=0");
+
+    CcspTraceInfo(("%s %d: Flush the interface list\n", __FUNCTION__, __LINE__));
+    v_secure_system("conntrack -F");
+
+
     //LinkStatus should be down
     CcspTraceInfo(("%s - Updating link status to DOWN for this '%s' interface \n", __FUNCTION__, gpstCellularPolicyCtrl->acWANIfName));
     if ( CellularMgrUpdateLinkStatus (gpstCellularPolicyCtrl->acWANIfName, DOWN_STR) != RETURN_OK)
@@ -722,7 +762,7 @@ static CellularPolicySmState_t TransitionConnectedStopNetwork( void )
             sysevent_set(sysevent_fd, sysevent_token,SYSEVENT_CM_WAN_V4_MTU, "0", 0);
             sysevent_set(sysevent_fd, sysevent_token,SYSEVENT_CM_WAN_V4_IPADDR, "0.0.0.0", 0);
 
-	}
+	    }
 
     }
 
@@ -774,7 +814,6 @@ static CellularPolicySmState_t TransitionConnectedStopNetwork( void )
         CcspTraceInfo(("%s %d - State changed to CELLULAR_STATE_REGISTERED \n", __FUNCTION__, __LINE__));
         CellularMgrSMSetCurrentState(CELLULAR_STATE_REGISTERED);
     }
-
     return CELLULAR_STATE_REGISTERED;
 }
 
