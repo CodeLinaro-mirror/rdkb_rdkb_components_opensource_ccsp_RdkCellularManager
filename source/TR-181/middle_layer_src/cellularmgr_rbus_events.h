@@ -72,24 +72,12 @@ typedef enum _CellularMGR_EnumToString{
 typedef  struct                                      
 {
     int RadioEnvCondSubFlag;
-    unsigned int RadioEnvCondSubInterval;
-    unsigned int RadioEnvCondLapsedCounterTimer;
     int RSSISubFlag;
-    unsigned int RSSISubInterval;
-    unsigned int RSSILapsedCounterTimer;
     int SNRSubFlag;
-    unsigned int SNRSubInterval;
-    unsigned int SNRLapsedCounterTimer;
     int RSRPSubFlag;
-    unsigned int RSRPSubInterval;
-    unsigned int RSRPLapsedCounterTimer;
     int RSRQSubFlag;
-    unsigned int RSRQSubInterval;
-    unsigned int RSRQLapsedCounterTimer;
     int TRXSubFlag;
-    unsigned int TRXSubInterval;
-    unsigned int TRXLapsedCounterTimer;
-    
+ 
 }CellularMGR_rbusSubListForRadioSignalSt;
 
 typedef  struct                                      

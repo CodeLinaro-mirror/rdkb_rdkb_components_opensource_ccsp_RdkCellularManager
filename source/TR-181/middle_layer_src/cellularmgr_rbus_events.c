@@ -45,78 +45,17 @@ char componentName[32] = "CELLULARMANAGER";
 /* RBUS Subscription Variables List */
 CellularMGR_rbusSubListSt gRBUSSubListSt = {0}; 
 
-static void CellularMgr_ConvertEnumToString(void* EnumValue, CellularMGR_EnumToString EnumType, char* String)
-{
-    char *Ptr = NULL;
-
-    if (EnumType == ENUM_RADIOENVCONDITIONS)
-    {
-        CELLULAR_RADIO_ENV_CONDITIONS *Enum = (CELLULAR_RADIO_ENV_CONDITIONS*)EnumValue;
-
-        Ptr = ((*Enum == RADIO_ENV_CONDITION_EXCELLENT)? "EXCELLENT":
-               ((*Enum == RADIO_ENV_CONDITION_GOOD)? "GOOD":
-               ((*Enum == RADIO_ENV_CONDITION_FAIR)? "FAIR":
-               ((*Enum == RADIO_ENV_CONDITION_POOR)? "POOR":"UNAVAILABLE"))));
-    }
-    else if (EnumType == ENUM_X_RDK_STATUS)
-    {
-        CELLULAR_RDK_STATUS *Enum = (CELLULAR_RDK_STATUS*)EnumValue;
-
-        Ptr = ((*Enum == RDK_STATUS_DOWN)? "Down":
-               ((*Enum == RDK_STATUS_DEACTIVATED)? "Deactivated":
-               ((*Enum == RDK_STATUS_DEREGISTERED)? "Deregistered":
-               ((*Enum == RDK_STATUS_REGISTERED)? "Registered":
-               ((*Enum == RDK_STATUS_CONNECTED)? "Connected":"Error")))));
-    }
-    if (Ptr != NULL)
-    {
-        AnscCopyString(String , Ptr);
-    }
-}
-
 /* RBUS Subscription Monitor Thread */
 void* CellularMgr_RBUS_Events_Monitor_Thread( void *arg )
 {
-    CELLULAR_INTERFACE_SERVING_INFO  stBackupServingInfo  = {0};
-    CELLULAR_RDK_STATUS              enPrevRdkStatusValue = RDK_STATUS_DOWN;
-    PCELLULARMGR_CELLULAR_DATA  pMyObject =  (PCELLULARMGR_CELLULAR_DATA) arg;
-    PCELLULAR_DML_INFO  pstDmlCellular =  (PCELLULAR_DML_INFO) pMyObject->pstDmlCellular;
-
     //detach thread from caller stack
     pthread_detach(pthread_self());
 
     CcspTraceInfo(("%s %d - Entry\n",__FUNCTION__,__LINE__));
-    memset(&stBackupServingInfo, 0, sizeof(CELLULAR_INTERFACE_SERVING_INFO));
 
     while( 1 )
     {
         sleep(RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL);
-
-        /* Fetching Cellular Current State */
-        CELLULAR_RDK_STATUS  X_RDK_Status = CellularMgrSMGetCurrentState( );
-        int i;
-
-        if( gRBUSSubListSt.X_RDK_StatusSubFlag )
-        {
-            if ( enPrevRdkStatusValue != X_RDK_Status )
-            {
-                char acTmpPrevValue[32] = {0},
-                     acTmpCurValue[32]  = {0},
-                     acTmpParamName[256] = {0};
-
-                CellularMgr_ConvertEnumToString((void*)&enPrevRdkStatusValue,ENUM_X_RDK_STATUS,acTmpPrevValue);
-                CellularMgr_ConvertEnumToString((void*)&X_RDK_Status,ENUM_X_RDK_STATUS,acTmpCurValue);
-                snprintf(acTmpParamName, sizeof(acTmpParamName), CELLULARMGR_X_RDK_STATUS);
-                enPrevRdkStatusValue = X_RDK_Status;
-
-                CcspTraceInfo(("%s-%d: Publish DM(%s) Prev(%s) Current(%s) Value(%d)\n",__FUNCTION__, __LINE__, acTmpParamName,acTmpPrevValue,acTmpCurValue,X_RDK_Status));
-                CellularMgr_Rbus_String_EventPublish_OnValueChange(acTmpParamName, acTmpPrevValue, acTmpCurValue, RBUS_STRING);
-            }
-        }
-        else /** we need to store current value in each iteration when there is no subscription */
-        {
-            enPrevRdkStatusValue = X_RDK_Status;
-        }
 
         /* If there is no subscription then no need to proceed further */
         CELLULAR_RADIO_SIGNAL_SUBINFO signal = CellularMgr_GetRadioSignalSubsciptionStatus( );
@@ -125,6 +64,9 @@ void* CellularMgr_RBUS_Events_Monitor_Thread( void *arg )
             continue;
         }
 
+        /* Fetching Cellular Current State */
+        CELLULAR_RDK_STATUS  X_RDK_Status = CellularMgrSMGetCurrentState( );
+
         if( ( X_RDK_Status != RDK_STATUS_DOWN ) &&
             ( X_RDK_Status != RDK_STATUS_DEACTIVATED ) )
         {
@@ -132,244 +74,6 @@ void* CellularMgr_RBUS_Events_Monitor_Thread( void *arg )
 
             //Fetch latest signal information from HAL
             CellularMgr_GetRadioEnvConditions( &stCurrentServingInfo, SIGNAL_NO_SUB_HAL_VALUE );
-
-            for( i = 0; i < pstDmlCellular->ulInterfaceNoEntries; i++ )
-            {
-                //When it is changing we need to publish if subscribed by others
-                if( gRBUSSubListSt.stRadioSignal.RadioEnvCondSubFlag )
-                {
-                    BOOL bIsNeedToPublish = FALSE;
-
-                    if( gRBUSSubListSt.stRadioSignal.RadioEnvCondSubInterval )
-                    {
-                        gRBUSSubListSt.stRadioSignal.RadioEnvCondLapsedCounterTimer += RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL;
-
-                        if( gRBUSSubListSt.stRadioSignal.RadioEnvCondLapsedCounterTimer >= gRBUSSubListSt.stRadioSignal.RadioEnvCondSubInterval )
-                        {
-                            gRBUSSubListSt.stRadioSignal.RadioEnvCondLapsedCounterTimer = 0;
-                            bIsNeedToPublish = TRUE;
-                        }
-                    }
-                    else 
-                    {
-                        if ( stBackupServingInfo.RadioEnvConditions != stCurrentServingInfo.RadioEnvConditions )
-                        {
-                            bIsNeedToPublish = TRUE;
-                        }
-                    }
-
-                    if ( bIsNeedToPublish )
-                    {
-                        char acTmpPrevValue[32] = {0},
-                            acTmpCurValue[32]  = {0},
-                            acTmpParamName[256] = {0};
-
-                        CellularMgr_ConvertEnumToString((void*)&stBackupServingInfo.RadioEnvConditions,ENUM_RADIOENVCONDITIONS,acTmpPrevValue);
-                        CellularMgr_ConvertEnumToString((void*)&stCurrentServingInfo.RadioEnvConditions,ENUM_RADIOENVCONDITIONS,acTmpCurValue);
-                        stBackupServingInfo.RadioEnvConditions = stCurrentServingInfo.RadioEnvConditions;
-
-                        snprintf(acTmpParamName, sizeof(acTmpParamName), CELLULARMGR_INFACE_RADIOSIGNAL_RADIOENVCONDITIONS, i + 1);
-
-                        CcspTraceInfo(("%s-%d: Publish DM(%s) Prev(%s) Current(%s) Value(%d)\n",__FUNCTION__, __LINE__, acTmpParamName,acTmpPrevValue,acTmpCurValue,stCurrentServingInfo.RadioEnvConditions));
-                        CellularMgr_Rbus_String_EventPublish_OnValueChange(acTmpParamName, acTmpPrevValue, acTmpCurValue, RBUS_STRING);
-                    }
-                }
-
-                if( gRBUSSubListSt.stRadioSignal.RSSISubFlag )
-                {
-                    BOOL bIsNeedToPublish = FALSE;
-
-                    if( gRBUSSubListSt.stRadioSignal.RSSISubInterval )
-                    {
-                        gRBUSSubListSt.stRadioSignal.RSSILapsedCounterTimer += RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL;
-
-                        if( gRBUSSubListSt.stRadioSignal.RSSILapsedCounterTimer >= gRBUSSubListSt.stRadioSignal.RSSISubInterval )
-                        {
-                            gRBUSSubListSt.stRadioSignal.RSSILapsedCounterTimer = 0;
-                            bIsNeedToPublish = TRUE;
-                        }
-                    }
-                    else 
-                    {
-                        if ( stBackupServingInfo.Rssi != stCurrentServingInfo.Rssi )
-                        {
-                            bIsNeedToPublish = TRUE;
-                        }
-                    }
-
-                    if( bIsNeedToPublish  )
-                    {
-                        char acTmpPrevValue[32]   = {0},
-                            acTmpCurValue[32]    = {0},
-                            acTmpParamName[256]  = {0};
-
-                        snprintf(acTmpPrevValue, sizeof(acTmpPrevValue), "%d", stBackupServingInfo.Rssi);
-                        snprintf(acTmpCurValue, sizeof(acTmpCurValue), "%d", stCurrentServingInfo.Rssi);
-                        snprintf(acTmpParamName, sizeof(acTmpParamName), CELLULARMGR_INFACE_RADIOSIGNAL_RSSI, i + 1);
-
-                        stBackupServingInfo.Rssi = stCurrentServingInfo.Rssi;
-
-                        CcspTraceInfo(("%s-%d: Publish DM(%s) Prev(%s) Current(%s)\n",__FUNCTION__, __LINE__, acTmpParamName,acTmpPrevValue,acTmpCurValue));
-                        CellularMgr_Rbus_String_EventPublish_OnValueChange(acTmpParamName, acTmpPrevValue, acTmpCurValue, RBUS_INT32);
-                    }
-                }
-
-                if( gRBUSSubListSt.stRadioSignal.SNRSubFlag )
-                {
-                    BOOL bIsNeedToPublish = FALSE;
-
-                    if( gRBUSSubListSt.stRadioSignal.SNRSubInterval )
-                    {
-                        gRBUSSubListSt.stRadioSignal.SNRLapsedCounterTimer += RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL;
-
-                        if( gRBUSSubListSt.stRadioSignal.SNRLapsedCounterTimer >= gRBUSSubListSt.stRadioSignal.SNRSubInterval )
-                        {
-                            gRBUSSubListSt.stRadioSignal.SNRLapsedCounterTimer = 0;
-                            bIsNeedToPublish = TRUE;
-                        }
-                    }
-                    else 
-                    {
-                        if ( stBackupServingInfo.Snr != stCurrentServingInfo.Snr )
-                        {
-                            bIsNeedToPublish = TRUE;
-                        }
-                    }
-
-                    if( bIsNeedToPublish )
-                    {
-                        char acTmpPrevValue[32]   = {0},
-                            acTmpCurValue[32]    = {0},
-                            acTmpParamName[256]  = {0};
-
-                        snprintf(acTmpPrevValue, sizeof(acTmpPrevValue), "%d", stBackupServingInfo.Snr);
-                        snprintf(acTmpCurValue, sizeof(acTmpCurValue), "%d", stCurrentServingInfo.Snr);
-                        snprintf(acTmpParamName, sizeof(acTmpParamName), CELLULARMGR_INFACE_RADIOSIGNAL_SNR, i + 1);
-
-                        stBackupServingInfo.Snr = stCurrentServingInfo.Snr;
-
-                        CcspTraceInfo(("%s-%d: Publish DM(%s) Prev(%s) Current(%s)\n",__FUNCTION__, __LINE__, acTmpParamName,acTmpPrevValue,acTmpCurValue));
-                        CellularMgr_Rbus_String_EventPublish_OnValueChange(acTmpParamName, acTmpPrevValue, acTmpCurValue, RBUS_INT32);
-                    }
-                }
-
-                if( gRBUSSubListSt.stRadioSignal.TRXSubFlag )
-                {
-                    BOOL bIsNeedToPublish = FALSE;
-
-                    if( gRBUSSubListSt.stRadioSignal.TRXSubInterval )
-                    {
-                        gRBUSSubListSt.stRadioSignal.TRXLapsedCounterTimer += RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL;
-
-                        if( gRBUSSubListSt.stRadioSignal.TRXLapsedCounterTimer >= gRBUSSubListSt.stRadioSignal.TRXSubInterval )
-                        {
-                            gRBUSSubListSt.stRadioSignal.TRXLapsedCounterTimer = 0;
-                            bIsNeedToPublish = TRUE;
-                        }
-                    }
-                    else 
-                    {
-                        if ( stBackupServingInfo.Trx != stCurrentServingInfo.Trx )
-                        {
-                            bIsNeedToPublish = TRUE;
-                        }
-                    }
-
-                    if( bIsNeedToPublish  )
-                    {
-                        char acTmpPrevValue[32]   = {0},
-                            acTmpCurValue[32]    = {0},
-                            acTmpParamName[256]  = {0};
-
-                        snprintf(acTmpPrevValue, sizeof(acTmpPrevValue), "%d", stBackupServingInfo.Trx);
-                        snprintf(acTmpCurValue, sizeof(acTmpCurValue), "%d", stCurrentServingInfo.Trx);
-                        snprintf(acTmpParamName, sizeof(acTmpParamName), CELLULARMGR_INFACE_RADIOSIGNAL_TRX, i + 1);
-
-                        stBackupServingInfo.Trx = stCurrentServingInfo.Trx;
-
-                        CcspTraceInfo(("%s-%d: Publish DM(%s) Prev(%s) Current(%s)\n",__FUNCTION__, __LINE__, acTmpParamName,acTmpPrevValue,acTmpCurValue));
-                        CellularMgr_Rbus_String_EventPublish_OnValueChange(acTmpParamName, acTmpPrevValue, acTmpCurValue, RBUS_INT32);
-                    }
-                }
-
-                if( gRBUSSubListSt.stRadioSignal.RSRQSubFlag )
-                {
-                    BOOL bIsNeedToPublish = FALSE;
-
-                    if( gRBUSSubListSt.stRadioSignal.RSRQSubInterval )
-                    {
-                        gRBUSSubListSt.stRadioSignal.RSRQLapsedCounterTimer += RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL;
-
-                        if( gRBUSSubListSt.stRadioSignal.RSRQLapsedCounterTimer >= gRBUSSubListSt.stRadioSignal.RSRQSubInterval )
-                        {
-                            gRBUSSubListSt.stRadioSignal.RSRQLapsedCounterTimer = 0;
-                            bIsNeedToPublish = TRUE;
-                        }
-                    }
-                    else 
-                    {
-                        if ( stBackupServingInfo.Rsrq != stCurrentServingInfo.Rsrq )
-                        {
-                            bIsNeedToPublish = TRUE;
-                        }
-                    }
-
-                    if( bIsNeedToPublish  )
-                    {
-                        char acTmpPrevValue[32]   = {0},
-                            acTmpCurValue[32]    = {0},
-                            acTmpParamName[256]  = {0};
-
-                        snprintf(acTmpPrevValue, sizeof(acTmpPrevValue), "%d", stBackupServingInfo.Rsrq);
-                        snprintf(acTmpCurValue, sizeof(acTmpCurValue), "%d", stCurrentServingInfo.Rsrq);
-                        snprintf(acTmpParamName, sizeof(acTmpParamName), CELLULARMGR_INFACE_RADIOSIGNAL_RSRQ, i + 1);
-
-                        stBackupServingInfo.Rsrq = stCurrentServingInfo.Rsrq;
-
-                        CcspTraceInfo(("%s-%d: Publish DM(%s) Prev(%s) Current(%s)\n",__FUNCTION__, __LINE__, acTmpParamName,acTmpPrevValue,acTmpCurValue));
-                        CellularMgr_Rbus_String_EventPublish_OnValueChange(acTmpParamName, acTmpPrevValue, acTmpCurValue, RBUS_INT32);
-                    }
-                }
-
-                if( gRBUSSubListSt.stRadioSignal.RSRPSubFlag )
-                {
-                    BOOL bIsNeedToPublish = FALSE;
-
-                    if( gRBUSSubListSt.stRadioSignal.RSRPSubInterval )
-                    {
-                        gRBUSSubListSt.stRadioSignal.RSRPLapsedCounterTimer += RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL;
-
-                        if( gRBUSSubListSt.stRadioSignal.RSRPLapsedCounterTimer >= gRBUSSubListSt.stRadioSignal.RSRPSubInterval )
-                        {
-                            gRBUSSubListSt.stRadioSignal.RSRPLapsedCounterTimer = 0;
-                            bIsNeedToPublish = TRUE;
-                        }
-                    }
-                    else 
-                    {
-                        if ( stBackupServingInfo.Rsrp != stCurrentServingInfo.Rsrp )
-                        {
-                            bIsNeedToPublish = TRUE;
-                        }
-                    }
-
-                    if( bIsNeedToPublish  )
-                    {
-                        char acTmpPrevValue[32]   = {0},
-                            acTmpCurValue[32]    = {0},
-                            acTmpParamName[256]  = {0};
-
-                        snprintf(acTmpPrevValue, sizeof(acTmpPrevValue), "%d", stBackupServingInfo.Rsrp);
-                        snprintf(acTmpCurValue, sizeof(acTmpCurValue), "%d", stCurrentServingInfo.Rsrp);
-                        snprintf(acTmpParamName, sizeof(acTmpParamName), CELLULARMGR_INFACE_RADIOSIGNAL_RSRP, i + 1);
-
-                        stBackupServingInfo.Rsrp = stCurrentServingInfo.Rsrp;
-
-                        CcspTraceInfo(("%s-%d: Publish DM(%s) Prev(%s) Current(%s)\n",__FUNCTION__, __LINE__, acTmpParamName,acTmpPrevValue,acTmpCurValue));
-                        CellularMgr_Rbus_String_EventPublish_OnValueChange(acTmpParamName, acTmpPrevValue, acTmpCurValue, RBUS_INT32);
-                    }
-                }
-            }
         }
     }
 
@@ -531,369 +235,101 @@ ANSC_STATUS CellularMgr_Rbus_String_EventPublish_OnValueChange(char *dm_event, v
  ***********************************************************************/
 rbusError_t CellularMgrDmlPublishEventHandler(rbusHandle_t handle, rbusEventSubAction_t action, const char* eventName, rbusFilter_t filter, int32_t interval, bool* autoPublish)
 {
-    char *subscribe_action = NULL;
-
-    CcspTraceInfo(("%s %d - Event %s has been subscribed from subscribed\n", __FUNCTION__, __LINE__,eventName ));
-    subscribe_action = action == RBUS_EVENT_ACTION_SUBSCRIBE ? "subscribe" : "unsubscribe";
-    CcspTraceInfo(("%s %d - action=%s \n", __FUNCTION__, __LINE__, subscribe_action ));
-
     if(eventName == NULL)
     {
         CcspTraceInfo(("%s %d - Property get name is NULL\n", __FUNCTION__, __LINE__));
         return RBUS_ERROR_BUS_ERROR;
     }
 
-    *autoPublish = FALSE;
-
-    /** 
-     * We need to process publish based on least interval value for ON-INTERVAL change.
-     * For example,
-     * Initially one param is asking subscription for 60seconds interval. 
-     * After sometime same param is asking subscription for 30seconds interval then we need to send 
-     * event for least interval timer.
-     * 
-     * Return error when the proposed interval is not valid which means value not % RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL
-    */
+    CcspTraceInfo(("%s %d - Event %s has been %s\n", __FUNCTION__, __LINE__,eventName, action == RBUS_EVENT_ACTION_SUBSCRIBE ? "subscribed" : "unsubscribed" ));
 
     if(strstr(eventName, ".X_RDK_RadioEnvConditions"))
     {
-        int iProposedInterval = 0;
-
         if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
         {
-            if( 0 == gRBUSSubListSt.stRadioSignal.RadioEnvCondSubFlag )
-            {
-                gRBUSSubListSt.stRadioSignal.RadioEnvCondLapsedCounterTimer = 0;
-                gRBUSSubListSt.stRadioSignal.RadioEnvCondSubInterval = 0;
-            }
-
-            if( interval > 0 )
-            {
-                if( 0 == ( interval % RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL ) )
-                {
-                    iProposedInterval = interval;
-                }
-                else
-                {
-                    CcspTraceInfo(("%s-%d : Unable to subcribe X_RDK_RadioEnvConditions due to invalid interval(%d)\n", __FUNCTION__, __LINE__, interval));
-                    return RBUS_ERROR_BUS_ERROR;
-                }
-
-                if( 0 == gRBUSSubListSt.stRadioSignal.RadioEnvCondSubInterval )
-                {
-                    gRBUSSubListSt.stRadioSignal.RadioEnvCondSubInterval = iProposedInterval;
-                    gRBUSSubListSt.stRadioSignal.RadioEnvCondLapsedCounterTimer = 0;
-                }
-                else
-                {
-                    if( iProposedInterval < gRBUSSubListSt.stRadioSignal.RadioEnvCondSubInterval )
-                    {
-                        gRBUSSubListSt.stRadioSignal.RadioEnvCondSubInterval = iProposedInterval;
-                        gRBUSSubListSt.stRadioSignal.RadioEnvCondLapsedCounterTimer = 0;
-                    }
-                }
-            }
-
             gRBUSSubListSt.stRadioSignal.RadioEnvCondSubFlag++;
-            CcspTraceInfo(("%s-%d : X_RDK_RadioEnvConditions Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.RadioEnvCondSubFlag,gRBUSSubListSt.stRadioSignal.RadioEnvCondSubInterval));
+            CcspTraceInfo(("%s-%d : X_RDK_RadioEnvConditions Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.RadioEnvCondSubFlag,interval));
         }
         else
         {
             if (gRBUSSubListSt.stRadioSignal.RadioEnvCondSubFlag)
-            {
                 gRBUSSubListSt.stRadioSignal.RadioEnvCondSubFlag--;
-            }
-            else
-            {
-                gRBUSSubListSt.stRadioSignal.RadioEnvCondSubInterval = 0;
-                gRBUSSubListSt.stRadioSignal.RadioEnvCondLapsedCounterTimer = 0;
-            }
-
             CcspTraceInfo(("%s-%d : X_RDK_RadioEnvConditions UnSub(%d) \n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.RadioEnvCondSubFlag));
         }
     }
     else if(strstr(eventName, ".RSSI"))
     {
-        int iProposedInterval = 0;
-
         if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
         {
-            if( 0 == gRBUSSubListSt.stRadioSignal.RSSISubFlag )
-            {
-                gRBUSSubListSt.stRadioSignal.RSSILapsedCounterTimer = 0;
-                gRBUSSubListSt.stRadioSignal.RSSISubInterval = 0;
-            }
-
-            if( interval > 0 )
-            {
-                if( 0 == ( interval % RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL ) )
-                {
-                    iProposedInterval = interval;
-                }
-                else
-                {
-                    CcspTraceInfo(("%s-%d : Unable to subcribe RSSI due to invalid interval(%d)\n", __FUNCTION__, __LINE__, interval));
-                    return RBUS_ERROR_BUS_ERROR;
-                }
-
-                if( 0 == gRBUSSubListSt.stRadioSignal.RSSISubInterval )
-                {
-                    gRBUSSubListSt.stRadioSignal.RSSISubInterval = iProposedInterval;
-                    gRBUSSubListSt.stRadioSignal.RSSILapsedCounterTimer = 0;
-                }
-                else
-                {
-                    if( iProposedInterval < gRBUSSubListSt.stRadioSignal.RSSISubInterval )
-                    {
-                        gRBUSSubListSt.stRadioSignal.RSSISubInterval = iProposedInterval;
-                        gRBUSSubListSt.stRadioSignal.RSSILapsedCounterTimer = 0;
-                    }
-                }
-            }
-
             gRBUSSubListSt.stRadioSignal.RSSISubFlag++;
-            CcspTraceInfo(("%s-%d : RSSI Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.RSSISubFlag,gRBUSSubListSt.stRadioSignal.RSSISubInterval));
+            CcspTraceInfo(("%s-%d : RSSI Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.RSSISubFlag,interval));
         }
         else
         {
             if (gRBUSSubListSt.stRadioSignal.RSSISubFlag)
-            {
                 gRBUSSubListSt.stRadioSignal.RSSISubFlag--;
-            }
-            else
-            {
-                gRBUSSubListSt.stRadioSignal.RSSISubInterval = 0;
-                gRBUSSubListSt.stRadioSignal.RSSILapsedCounterTimer = 0;
-            }
             CcspTraceInfo(("%s-%d : RSSI UnSub(%d) \n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.RSSISubFlag));
         }
     }
     else if(strstr(eventName, ".X_RDK_SNR"))
     {
-        int iProposedInterval = 0;
-
         if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
         {
-            if( 0 == gRBUSSubListSt.stRadioSignal.SNRSubFlag )
-            {
-                gRBUSSubListSt.stRadioSignal.SNRLapsedCounterTimer = 0;
-                gRBUSSubListSt.stRadioSignal.SNRSubInterval = 0;
-            }
-
-            if( interval > 0 )
-            {
-                if( 0 == ( interval % RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL ) )
-                {
-                    iProposedInterval = interval;
-                }
-                else
-                {
-                    CcspTraceInfo(("%s-%d : Unable to subcribe X_RDK_SNR due to invalid interval(%d)\n", __FUNCTION__, __LINE__, interval));
-                    return RBUS_ERROR_BUS_ERROR;
-                }
-
-                if( 0 == gRBUSSubListSt.stRadioSignal.SNRSubInterval )
-                {
-                    gRBUSSubListSt.stRadioSignal.SNRSubInterval = iProposedInterval;
-                    gRBUSSubListSt.stRadioSignal.SNRLapsedCounterTimer = 0;
-                }
-                else
-                {
-                    if( iProposedInterval < gRBUSSubListSt.stRadioSignal.SNRSubInterval )
-                    {
-                        gRBUSSubListSt.stRadioSignal.SNRSubInterval = iProposedInterval;
-                        gRBUSSubListSt.stRadioSignal.SNRLapsedCounterTimer = 0;
-                    }
-                }
-            }
-
             gRBUSSubListSt.stRadioSignal.SNRSubFlag++;
-            CcspTraceInfo(("%s-%d : X_RDK_SNR Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.SNRSubFlag,gRBUSSubListSt.stRadioSignal.SNRSubInterval));
+            CcspTraceInfo(("%s-%d : X_RDK_SNR Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.SNRSubFlag,interval));
         }
         else
         {
             if (gRBUSSubListSt.stRadioSignal.SNRSubFlag)
-            {
                 gRBUSSubListSt.stRadioSignal.SNRSubFlag--;
-            }
-            else
-            {
-                gRBUSSubListSt.stRadioSignal.SNRSubInterval = 0;
-                gRBUSSubListSt.stRadioSignal.SNRLapsedCounterTimer = 0;
-            }
             CcspTraceInfo(("%s-%d : X_RDK_SNR UnSub(%d) \n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.SNRSubFlag));
         }
     }
     else if(strstr(eventName, ".RSRP"))
     {
-        int iProposedInterval = 0;
-
         if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
         {
-            if( 0 == gRBUSSubListSt.stRadioSignal.RSRPSubFlag )
-            {
-                gRBUSSubListSt.stRadioSignal.RSRPLapsedCounterTimer = 0;
-                gRBUSSubListSt.stRadioSignal.RSRPSubInterval = 0;
-            }
-
-            if( interval > 0 )
-            {
-                if( 0 == ( interval % RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL ) )
-                {
-                    iProposedInterval = interval;
-                }
-                else
-                {
-                    CcspTraceInfo(("%s-%d : Unable to subcribe RSRP due to invalid interval(%d)\n", __FUNCTION__, __LINE__, interval));
-                    return RBUS_ERROR_BUS_ERROR;
-                }
-
-                if( 0 == gRBUSSubListSt.stRadioSignal.RSRPSubInterval )
-                {
-                    gRBUSSubListSt.stRadioSignal.RSRPSubInterval = iProposedInterval;
-                    gRBUSSubListSt.stRadioSignal.RSRPLapsedCounterTimer = 0;
-                }
-                else
-                {
-                    if( iProposedInterval < gRBUSSubListSt.stRadioSignal.RSRPSubInterval )
-                    {
-                        gRBUSSubListSt.stRadioSignal.RSRPSubInterval = iProposedInterval;
-                        gRBUSSubListSt.stRadioSignal.RSRPLapsedCounterTimer = 0;
-                    }
-                }
-            }
-
             gRBUSSubListSt.stRadioSignal.RSRPSubFlag++;
-            CcspTraceInfo(("%s-%d : RSRP Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.RSRPSubFlag,gRBUSSubListSt.stRadioSignal.RSRPSubInterval));
+            CcspTraceInfo(("%s-%d : RSRP Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.RSRPSubFlag,interval));
         }
         else
         {
             if (gRBUSSubListSt.stRadioSignal.RSRPSubFlag)
-            {
                 gRBUSSubListSt.stRadioSignal.RSRPSubFlag--;
-            }
-            else
-            {
-                gRBUSSubListSt.stRadioSignal.RSRPSubInterval = 0;
-                gRBUSSubListSt.stRadioSignal.RSRPLapsedCounterTimer = 0;
-            }
             CcspTraceInfo(("%s-%d : RSRP UnSub(%d) \n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.RSRPSubFlag));
         }
     }
     else if(strstr(eventName, ".RSRQ"))
     {
-        int iProposedInterval = 0;
-
         if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
         {
-            if( 0 == gRBUSSubListSt.stRadioSignal.RSRQSubFlag )
-            {
-                gRBUSSubListSt.stRadioSignal.RSRQLapsedCounterTimer = 0;
-                gRBUSSubListSt.stRadioSignal.RSRQSubInterval = 0;
-            }
-
-            if( interval > 0 )
-            {
-                if( 0 == ( interval % RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL ) )
-                {
-                    iProposedInterval = interval;
-                }
-                else
-                {
-                    CcspTraceInfo(("%s-%d : Unable to subcribe RSRQ due to invalid interval(%d)\n", __FUNCTION__, __LINE__, interval));
-                    return RBUS_ERROR_BUS_ERROR;
-                }
-
-                if( 0 == gRBUSSubListSt.stRadioSignal.RSRQSubInterval )
-                {
-                    gRBUSSubListSt.stRadioSignal.RSRQSubInterval = iProposedInterval;
-                    gRBUSSubListSt.stRadioSignal.RSRQLapsedCounterTimer = 0;
-                }
-                else
-                {
-                    if( iProposedInterval < gRBUSSubListSt.stRadioSignal.RSRQSubInterval )
-                    {
-                        gRBUSSubListSt.stRadioSignal.RSRQSubInterval = iProposedInterval;
-                        gRBUSSubListSt.stRadioSignal.RSRQLapsedCounterTimer = 0;
-                    }
-                }
-            }
-
             gRBUSSubListSt.stRadioSignal.RSRQSubFlag++;
-            CcspTraceInfo(("%s-%d : RSRQ Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.RSRQSubFlag,gRBUSSubListSt.stRadioSignal.RSRQSubInterval));
+            CcspTraceInfo(("%s-%d : RSRQ Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.RSRQSubFlag,interval));
         }
         else
         {
             if (gRBUSSubListSt.stRadioSignal.RSRQSubFlag)
-            {
                 gRBUSSubListSt.stRadioSignal.RSRQSubFlag--;
-            }
-            else
-            {
-                gRBUSSubListSt.stRadioSignal.RSRQSubInterval = 0;
-                gRBUSSubListSt.stRadioSignal.RSRQLapsedCounterTimer = 0;
-            }
             CcspTraceInfo(("%s-%d : RSRQ UnSub(%d) \n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.RSRQSubFlag));
         }
     }
     else if(strstr(eventName, ".X_RDK_TRX"))
     {
-        int iProposedInterval = 0;
-
         if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
         {
-            if( 0 == gRBUSSubListSt.stRadioSignal.TRXSubFlag )
-            {
-                gRBUSSubListSt.stRadioSignal.TRXLapsedCounterTimer = 0;
-                gRBUSSubListSt.stRadioSignal.TRXSubInterval = 0;
-            }
-
-            if( interval > 0 )
-            {
-                if( 0 == ( interval % RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL ) )
-                {
-                    iProposedInterval = interval;
-                }
-                else
-                {
-                    CcspTraceInfo(("%s-%d : Unable to subcribe X_RDK_TRX due to invalid interval(%d)\n", __FUNCTION__, __LINE__, interval));
-                    return RBUS_ERROR_BUS_ERROR;
-                }
-
-                if( 0 == gRBUSSubListSt.stRadioSignal.TRXSubInterval )
-                {
-                    gRBUSSubListSt.stRadioSignal.TRXSubInterval = iProposedInterval;
-                    gRBUSSubListSt.stRadioSignal.TRXLapsedCounterTimer = 0;
-                }
-                else
-                {
-                    if( iProposedInterval < gRBUSSubListSt.stRadioSignal.TRXSubInterval )
-                    {
-                        gRBUSSubListSt.stRadioSignal.TRXSubInterval = iProposedInterval;
-                        gRBUSSubListSt.stRadioSignal.TRXLapsedCounterTimer = 0;
-                    }
-                }
-            }
-
             gRBUSSubListSt.stRadioSignal.TRXSubFlag++;
-            CcspTraceInfo(("%s-%d : X_RDK_TRX Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.TRXSubFlag,gRBUSSubListSt.stRadioSignal.TRXSubInterval));
+            CcspTraceInfo(("%s-%d : X_RDK_TRX Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.TRXSubFlag,interval));
         }
         else
         {
             if (gRBUSSubListSt.stRadioSignal.TRXSubFlag)
-            {
                 gRBUSSubListSt.stRadioSignal.TRXSubFlag--;
-            }
-            else
-            {
-                gRBUSSubListSt.stRadioSignal.TRXSubInterval = 0;
-                gRBUSSubListSt.stRadioSignal.TRXLapsedCounterTimer = 0;
-            }
             CcspTraceInfo(("%s-%d : X_RDK_TRX UnSub(%d) \n", __FUNCTION__, __LINE__, gRBUSSubListSt.stRadioSignal.TRXSubFlag));
         }
     }
     else if(strstr(eventName, ".Status"))
     {
+        *autoPublish = FALSE;
         if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
         {
             gRBUSSubListSt.stInterface.InterfaceStatusSubFlag++;
@@ -908,6 +344,7 @@ rbusError_t CellularMgrDmlPublishEventHandler(rbusHandle_t handle, rbusEventSubA
     }
     else if(strstr(eventName, ".X_RDK_PhyConnectedStatus"))
     {
+        *autoPublish = FALSE;
         if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
         {
             gRBUSSubListSt.stInterface.PhyConnectedStatusSubFlag++;
@@ -922,6 +359,7 @@ rbusError_t CellularMgrDmlPublishEventHandler(rbusHandle_t handle, rbusEventSubA
     }
     else if(strstr(eventName, ".X_RDK_LinkAvailableStatus"))
     {
+        *autoPublish = FALSE;
         if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
         {
             gRBUSSubListSt.stInterface.LinkAvailableStatusSubFlag++;
@@ -936,6 +374,7 @@ rbusError_t CellularMgrDmlPublishEventHandler(rbusHandle_t handle, rbusEventSubA
     }
     else if(strstr(eventName, ".X_RDK_Enable"))
     {
+        *autoPublish = FALSE;
         if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
         {
             gRBUSSubListSt.X_RDK_EnableSubFlag++;
