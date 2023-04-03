@@ -28,12 +28,22 @@
 #define DML_LTE_IFACE_PATH                "Device.Cellular.Interface.1"
 #define WAN_DBUS_PATH                     "/com/cisco/spvtg/ccsp/wanmanager"
 #define WAN_COMPONENT_NAME                "eRT.com.cisco.spvtg.ccsp.wanmanager"
+
+#if defined(WAN_MANAGER_UNIFICATION_ENABLED)
+#define DML_NO_OF_INTERFACE_ENTRIES       "Device.X_RDK_WanManager.InterfaceNumberOfEntries"                      
+#define DML_IFTABLE_IFACE_NAME            "Device.X_RDK_WanManager.Interface.%d.Name"
+#define DML_IFTABLE_IFACE_LINK_STATUS     "Device.X_RDK_WanManager.Interface.%d.VirtualInterface.1.VlanStatus"
+#define DML_IFTABLE_IFACE_WAN_NAME        "Device.X_RDK_WanManager.Interface.%d.VirtualInterface.1.Name"
+#define DML_IFTABLE_IFACE_PHY_STATUS      "Device.X_RDK_WanManager.Interface.%d.BaseInterfaceStatus"
+#define DML_IFTABLE_IFACE_PHY_PATH        "Device.X_RDK_WanManager.Interface.%d.BaseInterface"
+#else
 #define DML_NO_OF_INTERFACE_ENTRIES       "Device.X_RDK_WanManager.CPEInterfaceNumberOfEntries"                      
 #define DML_IFTABLE_IFACE_NAME            "Device.X_RDK_WanManager.CPEInterface.%d.Name"
 #define DML_IFTABLE_IFACE_LINK_STATUS     "Device.X_RDK_WanManager.CPEInterface.%d.Wan.LinkStatus"
 #define DML_IFTABLE_IFACE_WAN_NAME        "Device.X_RDK_WanManager.CPEInterface.%d.Wan.Name"
 #define DML_IFTABLE_IFACE_PHY_STATUS      "Device.X_RDK_WanManager.CPEInterface.%d.Phy.Status"
 #define DML_IFTABLE_IFACE_PHY_PATH        "Device.X_RDK_WanManager.CPEInterface.%d.Phy.Path"
+#endif /** WAN_MANAGER_UNIFICATION_ENABLED */
 #define UP_STR                            "Up"
 #define DOWN_STR                          "Down"
 
