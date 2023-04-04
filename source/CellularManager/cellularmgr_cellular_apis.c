@@ -1113,7 +1113,12 @@ int CellularMgr_GetActiveCardStatus( CELLULAR_INTERFACE_SIM_STATUS *enCardStatus
 
 int CellularMgr_GetModemFirmwareVersion(char *pcFirmwareVersion)
 {
-    return( cellular_hal_get_modem_firmware_version( pcFirmwareVersion ) );
+    if( RETURN_OK != cellular_hal_get_modem_firmware_version( pcFirmwareVersion ) )
+    {
+        return RETURN_ERROR;
+    }
+
+    return RETURN_OK;
 }
 
 int CellularMgr_GetPlmnInformation( PCELLULAR_PLMNACCESS_INFO pstPlmnAccessInfo)

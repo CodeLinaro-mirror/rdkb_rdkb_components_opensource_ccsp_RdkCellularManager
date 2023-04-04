@@ -615,8 +615,10 @@ static rbusError_t Firmware_GetParamStringValue_rbus(rbusHandle_t handle, rbusPr
 
     if(strcmp(context.name, "CurrentImageVersion") == 0)
     {
-        CellularMgr_GetModemFirmwareVersion(pstDmlCellular->CurrentImageVersion);
-        rbusProperty_SetString(property, pstDmlCellular->CurrentImageVersion);
+        if( RETURN_OK == CellularMgr_GetModemFirmwareVersion(pstDmlCellular->CurrentImageVersion))
+        {
+            rbusProperty_SetString(property, pstDmlCellular->CurrentImageVersion);
+        }
     }
     else if(strcmp(context.name, "FallbackImageVersion") == 0)
     {

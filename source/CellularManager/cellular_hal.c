@@ -423,9 +423,14 @@ int cellular_hal_set_modem_network_detach( void )
 
 int cellular_hal_get_modem_firmware_version(char *firmware_version)
 {
-
-#ifdef QMI_SUPPORT
-    //Get Current Firmware Version Information
+  
+//Get Current Firmware Version Information
+#ifdef _WNXL11BWL_PRODUCT_REQ_
+    if( 0 != Modem_Firmware_Version( firmware_version ))
+    {
+        return RETURN_ERROR;
+    }
+#elif defined (QMI_SUPPORT)
     cellular_hal_qmi_get_modem_firmware_version( firmware_version );
 #endif
 
