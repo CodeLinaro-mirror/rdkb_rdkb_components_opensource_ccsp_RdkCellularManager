@@ -403,6 +403,7 @@ static const gchar bcd_chars[] = "0123456789\0\0\0\0\0\0";
 static QmiNasRegistrationState registration_state_previous = QMI_NAS_REGISTRATION_STATE_NOT_REGISTERED;
 static QmiNasRoamingIndicatorStatus roaming_state_previous =  QMI_NAS_ROAMING_INDICATOR_STATUS_OFF;
 static int retry_get_serving_system = 0;
+static int getProfileRetry = 0;
 static pthread_cond_t idwCondForSCAN = PTHREAD_COND_INITIALIZER;
 static pthread_mutex_t idwMutexForSCAN = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t idwMutexForSCANData = PTHREAD_MUTEX_INITIALIZER;
@@ -5103,10 +5104,11 @@ static void cellular_hal_qmi_profile_operation_step( GTask *task )
             if ( ( WDS_PROFILE_OPERATION_CREATE == pProfileCrCtx->enProfileOperationRequest ) ||
                  ( WDS_PROFILE_OPERATION_MODIFY == pProfileCrCtx->enProfileOperationRequest ) )
             {
+                CellularProfileStruct    *pstInputProfile   = &(pProfileCrCtx->stProfileInput);
+
                 if( NULL != wdsCtx->pstProfileList )
                 {
                     CellularProfileStruct    *pstProfileList    = wdsCtx->pstProfileList;
-                    CellularProfileStruct    *pstInputProfile   = &(pProfileCrCtx->stProfileInput);
 
                     //Verify whether proposing profile is already existing or not
                     pProfileCrCtx->bIsProfileAlreadyPresent = FALSE;
@@ -5130,13 +5132,13 @@ static void cellular_hal_qmi_profile_operation_step( GTask *task )
                                 ( pstProfileList[i].PDPAuthentication == pstInputProfile->PDPAuthentication ) )
                             {
                                 pProfileCrCtx->bIsProfileAlreadyPresent = TRUE;
-                                CELLULAR_HAL_DBG_PRINT("%s - Matched with existing profile(%d). so ignore profile creation/modification\n",__FUNCTION__,pstProfileList[i].ProfileID);
+                                CELLULAR_HAL_DBG_PRINT("%s - Matched with existing profile(%d).\n",__FUNCTION__,pstProfileList[i].ProfileID);
 
                                 //Copy Default profile from Modem to Current Profile
-                                if( TRUE == pstInputProfile->bIsThisDefaultProfile )
-                                {
-                                    pstProfileList[i].bIsThisDefaultProfile = TRUE;
-                                }
+                                //if( TRUE == pstInputProfile->bIsThisDefaultProfile )
+                                //{
+                                //    pstProfileList[i].bIsThisDefaultProfile = TRUE;
+                                //}
 
                                 memset(pstInputProfile, 0, sizeof(CellularProfileStruct));
                                 memcpy(pstInputProfile, &(pstProfileList[i]), sizeof(CellularProfileStruct));
@@ -5146,13 +5148,42 @@ static void cellular_hal_qmi_profile_operation_step( GTask *task )
                     }
                 }
 
+
+                // Selecting the default profile for following 2 scenarios.
+                // i)  If PSM stored profile didn't match with any of the modem provided profiles.
+                // ii) If fetching modem profile list has failed even after 2 retries.
+
+                // TODO: handle the below later.
+                // profile status cb is used to differentiate the dmcli call flow vs state machine call flow.
+                if( (FALSE == pProfileCrCtx->bIsProfileAlreadyPresent && NULL != wdsCtx->pstProfileList) ||
+                    (pProfileCrCtx->device_profile_status_cb && getProfileRetry > 2) )
+                {
+                   //setting modem default profile
+                    CELLULAR_HAL_DBG_PRINT("%s - No matching profile found!\n", __FUNCTION__);
+                    getProfileRetry = 0;
+
+                    if ( CELLULAR_PROFILE_ID_UNKNOWN != wdsCtx->stDefaultProfileFromModem.ProfileID )
+                    {
+                         //Copy Input Profile information Default Profile
+                         memset(pstInputProfile, 0, sizeof(CellularProfileStruct));
+                         memcpy(pstInputProfile, &(wdsCtx->stDefaultProfileFromModem), sizeof(CellularProfileStruct));
+                         CELLULAR_HAL_DBG_PRINT("%s - Default profile(%d).\n",
+                                                           __FUNCTION__, pstInputProfile->ProfileID);
+                    }
+                    else
+                    {
+                         CELLULAR_HAL_DBG_PRINT("%s - No modem default profile found!!\n", __FUNCTION__);
+                    }
+                }
+
                 //fall through
                 pProfileCrCtx->uiCurrentStep++;
             }
         }
         case WDS_PROFILE_CREATE:
         {
-            if ( WDS_PROFILE_OPERATION_CREATE == pProfileCrCtx->enProfileOperationRequest )
+            if ( WDS_PROFILE_OPERATION_CREATE == pProfileCrCtx->enProfileOperationRequest &&
+                 !pProfileCrCtx->device_profile_status_cb )
             {
                 CellularProfileStruct    *pstInputProfile   = &(pProfileCrCtx->stProfileInput);
 
@@ -5208,7 +5239,8 @@ static void cellular_hal_qmi_profile_operation_step( GTask *task )
         case WDS_PROFILE_CREATE_SET_DEFAULT_PROFILE:
         case WDS_PROFILE_MODIFY_SET_DEFAULT_PROFILE:
         {
-            if ( ( WDS_PROFILE_OPERATION_CREATE == pProfileCrCtx->enProfileOperationRequest ) ||
+            if ( ( WDS_PROFILE_OPERATION_CREATE == pProfileCrCtx->enProfileOperationRequest
+                    && !pProfileCrCtx->device_profile_status_cb) ||
                  ( WDS_PROFILE_OPERATION_MODIFY == pProfileCrCtx->enProfileOperationRequest ) )
             {
                 CellularProfileStruct    *pstInputProfile   = &(pProfileCrCtx->stProfileInput);
@@ -5281,6 +5313,12 @@ static void cellular_hal_qmi_profile_operation_step( GTask *task )
                 //Send Profile ready status if CB is not null
                 if( NULL != pProfileCrCtx->device_profile_status_cb )
                 {
+                    if( getProfileRetry )
+                    {
+                        CELLULAR_HAL_DBG_PRINT("%s - sending profile status not ready via CB\n", __FUNCTION__);
+                        pProfileCrCtx->device_profile_status_cb( pstInputProfile->ProfileName, pstInputProfile->PDPType, DEVICE_PROFILE_STATUS_NOT_READY );
+                    }
+                    else
                     if( WDS_PROFILE_OPERATION_DELETE == pProfileCrCtx->enProfileOperationRequest )
                     {
                         CELLULAR_HAL_DBG_PRINT("%s - Profile(%d, %s) %s now deleted and sending status via CB\n", __FUNCTION__,pstInputProfile->ProfileID,pstInputProfile->ProfileName);
@@ -5563,6 +5601,14 @@ static void cellular_hal_qmi_get_profile_settings (QmiClientWds *wdsClient,
         qmi_message_wds_get_profile_settings_output_unref (output);
 
         wdsCtx->ui8ProfileCount = 0;
+        getProfileRetry++;
+
+        //Free existing resource
+        if( NULL != wdsCtx->pstProfileList )
+        {
+            free(wdsCtx->pstProfileList);
+            wdsCtx->pstProfileList = NULL;
+        }
         wdsCtx->bIsProfileListCollectionDone = TRUE;
 
         cellular_hal_qmi_profile_list_last_step( iter );
@@ -5666,6 +5712,7 @@ static void cellular_hal_qmi_get_profile_settings (QmiClientWds *wdsClient,
 
     /* Keep on */
     iter->iteration++;
+    getProfileRetry = 0;
     cellular_hal_qmi_get_next_profile_settings (iter);
 }
 
