@@ -1514,7 +1514,7 @@ static void cellular_hal_qmi_device_open_step( GTask *task )
         }
         case MODEM_OPEN_STATE_NAS_NETWORK_SCAN_INIT:
         {
-            cellular_hal_qmi_network_scan_data_collection_task();
+            //cellular_hal_qmi_network_scan_data_collection_task();
             pDeviceOpenCtx->uiCurrentStep++;
             /* fall through */
         }
@@ -3115,7 +3115,7 @@ static void  cellular_hal_qmi_serving_system_indication_cb ( QmiClientNas *nasCl
     }
     if (!qmi_indication_nas_serving_system_output_get_roaming_indicator(output, &roaming_state, &error))
     {
-        CELLULAR_HAL_DBG_PRINT("%s - Failed to get Roaming status: %s \n",__FUNCTION__,error->message);
+        //CELLULAR_HAL_DBG_PRINT("%s - Failed to get Roaming status: %s \n",__FUNCTION__,error->message);
         g_error_free (error);
     }
     else
