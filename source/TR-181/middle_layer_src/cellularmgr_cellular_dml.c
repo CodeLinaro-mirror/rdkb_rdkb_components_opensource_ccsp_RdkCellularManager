@@ -810,11 +810,13 @@ Cellular_Interface_GetParamBoolValue
         return TRUE;
     }
 
+#ifndef WAN_MANAGER_UNIFICATION_ENABLED
     if( AnscEqualString(ParamName, "Upstream", TRUE) )
     {
         *pBool = pstInterfaceInfo->Upstream;
         return TRUE;
     }
+#endif
 
     if( AnscEqualString(ParamName, "X_RDK_PhyConnectedStatus", TRUE))   
     {
@@ -909,11 +911,13 @@ Cellular_Interface_SetParamBoolValue
         return TRUE;
     }
 
+#ifndef WAN_MANAGER_UNIFICATION_ENABLED
     if( AnscEqualString(ParamName, "Upstream", TRUE))
     {
         pstInterfaceInfo->Upstream = bValue;
         return TRUE;
     }
+#endif
 
     /* CcspTraceWarning(("Unsupported parameter '%s'\n", ParamName)); */
     return FALSE;

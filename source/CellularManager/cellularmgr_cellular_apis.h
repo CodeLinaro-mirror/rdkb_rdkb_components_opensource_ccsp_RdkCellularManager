@@ -338,7 +338,9 @@ _CELLULAR_INTERFACE_INFO
     CHAR                                        Name[64];
     ULONG                                       LastChange;
     CHAR                                        LowerLayers[1024];
+#ifndef WAN_MANAGER_UNIFICATION_ENABLED
     BOOLEAN                                     Upstream;
+#endif
     CELLULAR_INTERFACE_REGISTERED_SERVICE_TYPE  X_RDK_RegisteredService;
     BOOLEAN                                     X_RDK_PhyConnectedStatus;
     BOOLEAN                                     X_RDK_LinkAvailableStatus;

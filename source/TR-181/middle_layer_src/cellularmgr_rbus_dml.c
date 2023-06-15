@@ -646,10 +646,12 @@ static rbusError_t Cellular_Interface_GetParamBoolValue_rbus(rbusHandle_t handle
     {
         rbusProperty_SetBoolean(property, pstInterfaceInfo->Enable);
     }
+#ifndef WAN_MANAGER_UNIFICATION_ENABLED
     else if(strcmp(context.name, "Upstream") == 0)
     {
         rbusProperty_SetBoolean(property, pstInterfaceInfo->Upstream);
     }
+#endif
     else if(strcmp(context.name, "X_RDK_PhyConnectedStatus") == 0)
     {
         /* State Registed or Connected then Physical Status should be true or false */
@@ -920,6 +922,7 @@ rbusError_t Cellular_Interface_SetParamBoolValue_rbus(rbusHandle_t handle, rbusP
         }
         /*context.userData is this objects data and val is the property's new value*/
     }
+#ifndef WAN_MANAGER_UNIFICATION_ENABLED
     else if(strcmp(context.name, "Upstream") == 0)
     {
         bool val;
@@ -931,6 +934,7 @@ rbusError_t Cellular_Interface_SetParamBoolValue_rbus(rbusHandle_t handle, rbusP
         pstInterfaceInfo->Upstream = val;
         /*context.userData is this objects data and val is the property's new value*/
     }
+#endif
     else
     {
         return RBUS_ERROR_INVALID_INPUT;
@@ -3214,7 +3218,9 @@ rbusError_t registerGeneratedDataElements(rbusHandle_t handle)
         {"Device.Cellular.Interface.{i}.Name", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_Interface_GetParamStringValue_rbus, NULL, NULL, NULL, NULL, NULL}},
         {"Device.Cellular.Interface.{i}.LastChange", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_Interface_GetParamUlongValue_rbus, NULL, NULL, NULL, NULL, NULL}},
         {"Device.Cellular.Interface.{i}.LowerLayers", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_Interface_GetParamStringValue_rbus, Cellular_Interface_SetParamStringValue_rbus, NULL, NULL, NULL, NULL}},
+#ifndef WAN_MANAGER_UNIFICATION_ENABLED
         {"Device.Cellular.Interface.{i}.Upstream", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_Interface_GetParamBoolValue_rbus, Cellular_Interface_SetParamBoolValue_rbus, NULL, NULL, NULL, NULL}},
+#endif
         {"Device.Cellular.Interface.{i}.X_RDK_RegisteredService", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_Interface_GetParamStringValue_rbus, NULL, NULL, NULL, NULL, NULL}},
 	    {"Device.Cellular.Interface.{i}.X_RDK_PhyConnectedStatus", RBUS_ELEMENT_TYPE_EVENT | RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_Interface_GetParamBoolValue_rbus, NULL, NULL, NULL, CellularMgrDmlPublishEventHandler, NULL}},
         {"Device.Cellular.Interface.{i}.X_RDK_LinkAvailableStatus", RBUS_ELEMENT_TYPE_EVENT | RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_Interface_GetParamBoolValue_rbus, NULL, NULL, NULL, CellularMgrDmlPublishEventHandler, NULL}},

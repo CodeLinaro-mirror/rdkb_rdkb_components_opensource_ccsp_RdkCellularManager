@@ -1055,7 +1055,9 @@ static CellularPolicySmState_t StateRegistered( void )
     }
 
     if( ( DEVICE_PROFILE_STATUS_READY == gpstCellularPolicyCtrl->enDeviceProfileSelectionStatus ) &&
+#ifndef WAN_MANAGER_UNIFICATION_ENABLED
         ( gpstCellularPolicyCtrl->pCmIfData->Upstream == TRUE ) &&
+#endif
         ( ( DEVICE_NETWORK_STATUS_CONNECTED != gpstCellularPolicyCtrl->enNetworkIPv4PacketServiceStatus ) &&
           ( DEVICE_NETWORK_STATUS_CONNECTED != gpstCellularPolicyCtrl->enNetworkIPv6PacketServiceStatus ) ) )
     {
@@ -1117,7 +1119,9 @@ static CellularPolicySmState_t StateConnected( void )
     if ( ( FALSE == gpstCellularPolicyCtrl->bRDKEnable ) ||
          ( DEVICE_SLOT_STATUS_NOT_READY       == gpstCellularPolicyCtrl->enDeviceSlotSelectionStatus ) ||
          ( gpstCellularPolicyCtrl->pCmIfData->Enable == FALSE ) ||
+#ifndef WAN_MANAGER_UNIFICATION_ENABLED
          ( gpstCellularPolicyCtrl->pCmIfData->Upstream == FALSE ) ||
+#endif
          ( ( CELLULAR_PDP_TYPE_IPV6 == gpstCellularPolicyCtrl->enPDPTypeForSelectedProfile ) &&
            ( DEVICE_NETWORK_STATUS_DISCONNECTED == gpstCellularPolicyCtrl->enNetworkIPv6PacketServiceStatus ) ) || 
          ( ( CELLULAR_PDP_TYPE_IPV4 == gpstCellularPolicyCtrl->enPDPTypeForSelectedProfile ) &&
