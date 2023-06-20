@@ -609,6 +609,7 @@ static void  cellular_hal_qmi_device_open (QmiDevice *device, GAsyncResult *resu
 
     if (!qmi_device_open_finish (device, result, &error)) {
         CELLULAR_HAL_DBG_PRINT ("%s %d Failed open the Device: %s\n", __FUNCTION__, __LINE__, error->message);
+        g_error_free (error);
         pDeviceOpenCtx->enOpenStatus  = DEVICE_OPEN_STATUS_NOT_READY;
         pDeviceOpenCtx->uiCurrentStep = MODEM_OPEN_STATE_NOTIFY;
         cellular_hal_qmi_device_open_step(task);
@@ -790,7 +791,7 @@ static void cellular_hal_qmi_device_new (GObject *unused,  GAsyncResult *result,
     device = qmi_device_new_finish (result, &error);
     if (!device) {
         CELLULAR_HAL_DBG_PRINT ("%s %d Failed to create Device: %s\n", __FUNCTION__,__LINE__,error->message);
-        
+        g_error_free (error);
         pDeviceOpenCtx->enOpenStatus  = DEVICE_OPEN_STATUS_NOT_READY;
         pDeviceOpenCtx->uiCurrentStep = MODEM_OPEN_STATE_NOTIFY;
         cellular_hal_qmi_device_open_step(task);
@@ -838,7 +839,7 @@ static void cellular_hal_qmi_client_device_open_wds (QmiDevice *device, GAsyncRe
                                 __FUNCTION__,
                                 qmi_service_get_string (QMI_SERVICE_WDS),
                                 error->message);
-
+        g_error_free (error);
         pDeviceOpenCtx->uiCurrentStep = MODEM_OPEN_STATE_NOTIFY;
         cellular_hal_qmi_device_open_step(task);
         return;
@@ -1155,7 +1156,7 @@ static void cellular_hal_qmi_client_device_open_dms (QmiDevice *device, GAsyncRe
                                 __FUNCTION__,
                                 qmi_service_get_string (QMI_SERVICE_DMS),
                                 error->message);
-
+        g_error_free (error);
         pDeviceOpenCtx->uiCurrentStep = MODEM_OPEN_STATE_NOTIFY;
         cellular_hal_qmi_device_open_step(task);
         return;
@@ -1188,7 +1189,7 @@ static void cellular_hal_qmi_client_device_open_nas (QmiDevice *device, GAsyncRe
                                 __FUNCTION__,
                                 qmi_service_get_string (QMI_SERVICE_NAS),
                                 error->message);
-
+        g_error_free (error);
         pDeviceOpenCtx->uiCurrentStep = MODEM_OPEN_STATE_NOTIFY;
         cellular_hal_qmi_device_open_step(task);
         return;
@@ -2644,6 +2645,7 @@ static void cellular_hal_qmi_client_uim ( QmiDevice *device, GAsyncResult *res, 
                                 __LINE__,
                                 qmi_service_get_string (QMI_SERVICE_UIM),
                                 error->message);
+        g_error_free (error);
         goto NOTIFY;
     }
 
@@ -4456,11 +4458,13 @@ static void  cellular_hal_qmi_client_wds_set_lte_attach_pdn_list (QmiClientWds *
     output = qmi_client_wds_set_lte_attach_pdn_list_finish (wdsClient, result, &error);
     if (!output) {
         CELLULAR_HAL_DBG_PRINT("lte pdn attach operation failed: %s\n", error->message);
+        g_error_free (error);
         goto NEXT;
     }
 
     if (!qmi_message_wds_set_lte_attach_pdn_list_output_get_result (output, &error)) {
         CELLULAR_HAL_DBG_PRINT ("Unable to set attach PDN list: %s\n", error->message);
+        g_error_free (error);
         goto NEXT;
     }
 
@@ -4496,11 +4500,13 @@ static void cellular_hal_qmi_client_wds_get_lte_attach_pdn_list (QmiClientWds *w
     output = qmi_client_wds_get_lte_attach_pdn_list_finish (wdsClient, result, &error);
     if (!output) {
         CELLULAR_HAL_DBG_PRINT ("%s Get lte pdn attach operation failed: %s\n", __FUNCTION__,error->message);
+        g_error_free (error);
         goto NEXT;
     }
 
     if (!qmi_message_wds_get_lte_attach_pdn_list_output_get_result (output, &error)) {
         CELLULAR_HAL_DBG_PRINT ("%s Unable to get the list of LTE attach PDN: %s\n", __FUNCTION__,error->message);
+        g_error_free (error);
         goto NEXT;
     }
 
@@ -4577,11 +4583,13 @@ static void cellular_hal_qmi_client_wds_get_lte_attach_pdn_list (QmiClientWds *w
         input = qmi_message_wds_set_lte_attach_pdn_list_input_new ();
         if (!qmi_message_wds_set_lte_attach_pdn_list_input_set_list (input, current_pdn_list, &error)) {
             CELLULAR_HAL_DBG_PRINT("%s Unabler to set attach PDN list: '%s'\n",__FUNCTION__,error->message);
+            g_error_free (error);
             goto NEXT;
         }
 
         if (!qmi_message_wds_set_lte_attach_pdn_list_input_set_action (input, QMI_WDS_ATTACH_PDN_LIST_ACTION_DETACH_OR_PDN_DISCONNECT, &error)) {
             CELLULAR_HAL_DBG_PRINT("%s Unable to set attach PDN list action: '%s'\n",__FUNCTION__,error->message);
+            g_error_free (error);
             goto NEXT;
         }
 
@@ -4621,6 +4629,7 @@ static void cellular_hal_qmi_client_wds_set_default_profile_number (QmiClientWds
     if (!output) 
     { 
         CELLULAR_HAL_DBG_PRINT ("%s Default profile num set operation failed: %s\n", __FUNCTION__, error->message);
+        g_error_free (error);
         pProfileCrCtx->uiCurrentStep = pProfileCrCtx->uiLastStep;
         cellular_hal_qmi_profile_operation_step(task);
         return;
@@ -4631,7 +4640,7 @@ static void cellular_hal_qmi_client_wds_set_default_profile_number (QmiClientWds
         CELLULAR_HAL_DBG_PRINT ("%s Unable to set default profile number: %s\n",
                                     __FUNCTION__,
                                     error->message);
-                                        
+        g_error_free (error);                                
         pProfileCrCtx->uiCurrentStep = pProfileCrCtx->uiLastStep;
         cellular_hal_qmi_profile_operation_step(task);
         return;
@@ -4830,7 +4839,7 @@ static void  cellular_hal_qmi_client_wds_default_profile_num (QmiClientWds *wdsC
     if (!output) 
     {
         CELLULAR_HAL_DBG_PRINT ("%s Get default profile number operation failed: %s\n", __FUNCTION__,error->message);
-
+        g_error_free (error);
         pProfileCrCtx->uiCurrentStep = pProfileCrCtx->uiLastStep;
         cellular_hal_qmi_profile_operation_step(task);
         return;
@@ -4841,7 +4850,7 @@ static void  cellular_hal_qmi_client_wds_default_profile_num (QmiClientWds *wdsC
         CELLULAR_HAL_DBG_PRINT ("%s Unable to get default profile number: %s\n",
                                     __FUNCTION__,
                                     error->message);
-
+        g_error_free (error);
         pProfileCrCtx->uiCurrentStep = pProfileCrCtx->uiLastStep;
         cellular_hal_qmi_profile_operation_step(task);
         return;
@@ -4943,7 +4952,7 @@ static void cellular_hal_qmi_client_wds (QmiDevice *device, GAsyncResult *result
                                 __FUNCTION__,
                                 qmi_service_get_string (QMI_SERVICE_WDS),
                                 error->message);
-
+        g_error_free (error);
         pProfileCrCtx->uiCurrentStep = pProfileCrCtx->uiLastStep;
         cellular_hal_qmi_profile_operation_step(task);
         return;
@@ -5255,7 +5264,6 @@ static void cellular_hal_qmi_profile_operation_step( GTask *task )
                           ( FALSE == pProfileCrCtx->bIsProfileAlreadyPresent ) ) )
                     {
                         g_autoptr(QmiMessageWdsSetDefaultProfileNumberInput) input = NULL;
-                        g_autoptr(GError)                                    error = NULL;
 
                         CELLULAR_HAL_DBG_PRINT("%s - Setting default profile number as '%d'\n",__FUNCTION__,pstInputProfile->ProfileID);
                     
@@ -5264,7 +5272,7 @@ static void cellular_hal_qmi_profile_operation_step( GTask *task )
                                                                                                 pstInputProfile->ProfileType,
                                                                                                 QMI_WDS_PROFILE_FAMILY_TETHERED,
                                                                                                 pstInputProfile->ProfileID,
-                                                                                                &error);
+                                                                                                NULL);
 
                         qmi_client_wds_set_default_profile_number ( QMI_CLIENT_WDS(wdsCtx->wdsClient),
                                                                     input,
@@ -6064,7 +6072,7 @@ static void  cellular_hal_qmi_get_current_settings_cb (QmiClientWds *wdsClient,
         CELLULAR_HAL_DBG_PRINT ("                 MTU: %u\n", mtu);
     stIPInfo.MTUSize = mtu;
 
-    if (qmi_message_wds_get_current_settings_output_get_domain_name_list (output, &array, &error)) {
+    if (qmi_message_wds_get_current_settings_output_get_domain_name_list (output, &array, NULL)) {
         GString *s = NULL;
 
         if (array) {
@@ -6414,7 +6422,7 @@ static void cellular_hal_qmi_client_wds_start_network (QmiDevice *device, GAsync
                                 __FUNCTION__,
                                 qmi_service_get_string (QMI_SERVICE_WDS),
                                 error->message);
-
+        g_error_free (error);
         pNWStartCtx->uiCurrentStep = WDS_NW_START_END;
         cellular_hal_qmi_start_network_connection_step(task);
         return;
