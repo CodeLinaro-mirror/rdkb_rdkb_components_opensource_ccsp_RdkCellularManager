@@ -598,6 +598,7 @@ static CellularPolicySmState_t TransitionDeactivated( void )
     stDeviceCtxCB.device_remove_status_cb = CellularMgrDeviceRemovedStatusCBForSM;
     stDeviceCtxCB.device_open_status_cb   = CellularMgrDeviceOpenStatusCBForSM;
 
+    v_secure_system("ip link set dev wwan0 down");
     cellular_hal_open_device( &stDeviceCtxCB );
     return CELLULAR_STATE_DEACTIVATED;
 }

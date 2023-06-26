@@ -616,7 +616,10 @@ static void  cellular_hal_qmi_device_open (QmiDevice *device, GAsyncResult *resu
     }
     
     //Configuring RAW IP kernel format
-    qmi_device_set_expected_data_format(device, QMI_DEVICE_EXPECTED_DATA_FORMAT_RAW_IP, &error);
+    if (!qmi_device_set_expected_data_format(device, QMI_DEVICE_EXPECTED_DATA_FORMAT_RAW_IP, &error)) {
+	CELLULAR_HAL_DBG_PRINT ("%s %d Failed to set RAW_IP : %s\n", __FUNCTION__, __LINE__, error->message);
+	g_error_free (error);
+    }
 
     wwan_ifacename = qmi_device_get_wwan_iface (device);
     snprintf(pstQMIContext->wwan_iface, sizeof(pstQMIContext->wwan_iface), "%s", wwan_ifacename);
