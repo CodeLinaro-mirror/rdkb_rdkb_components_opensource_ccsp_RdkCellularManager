@@ -137,6 +137,7 @@ int CellularMgrDeviceRemovedStatusCBForSM(char *device_name, CellularDeviceDetec
     }
 
     gpstCellularPolicyCtrl->enDeviceDetectionStatus = device_detection_status;
+    gpstCellularPolicyCtrl->enDeviceOpenStatus = DEVICE_OPEN_STATUS_NOT_READY;
     return RETURN_OK;
 }
 
@@ -895,9 +896,17 @@ static CellularPolicySmState_t StateDown( void )
         gpstCellularPolicyCtrl->enDeviceDetectionStatus = DEVICE_DETECTED;
     }
 
-    if( DEVICE_DETECTED == gpstCellularPolicyCtrl->enDeviceDetectionStatus )
+    if( (DEVICE_DETECTED == gpstCellularPolicyCtrl->enDeviceDetectionStatus ) &&
+        (DEVICE_OPEN_STATUS_NOT_READY == gpstCellularPolicyCtrl->enDeviceOpenStatus ) )
     {
-         return(TransitionDeactivated( ));
+         sleep(1);
+         TransitionDeactivated( ) ;
+    }
+    if( DEVICE_OPEN_STATUS_READY == gpstCellularPolicyCtrl->enDeviceOpenStatus ) 
+    {
+        CcspTraceInfo(("%s %d - State changed to CELLULAR_STATE_DEACTIVATED \n", __FUNCTION__, __LINE__));
+        CellularMgrSMSetCurrentState(CELLULAR_STATE_DEACTIVATED);
+        return CELLULAR_STATE_DEACTIVATED;
     }
 
     return CELLULAR_STATE_DOWN;

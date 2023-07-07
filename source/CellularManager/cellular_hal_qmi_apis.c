@@ -618,11 +618,25 @@ static void  cellular_hal_qmi_device_open (QmiDevice *device, GAsyncResult *resu
     
     //Configuring RAW IP kernel format
     if (!qmi_device_set_expected_data_format(device, QMI_DEVICE_EXPECTED_DATA_FORMAT_RAW_IP, &error)) {
-	CELLULAR_HAL_DBG_PRINT ("%s %d Failed to set RAW_IP : %s\n", __FUNCTION__, __LINE__, error->message);
-	g_error_free (error);
+        CELLULAR_HAL_DBG_PRINT ("%s %d Failed to set RAW_IP : %s\n", __FUNCTION__, __LINE__, error->message);
+        g_error_free (error);
+        pDeviceOpenCtx->enOpenStatus  = DEVICE_OPEN_STATUS_NOT_READY;
+        pDeviceOpenCtx->uiCurrentStep = MODEM_OPEN_STATE_NOTIFY;
+        cellular_hal_qmi_device_open_step(task);
+        return;
     }
 
     wwan_ifacename = qmi_device_get_wwan_iface (device);
+
+    //Verify whether wwan_ifacename available or not
+    if (wwan_ifacename == NULL) {
+        CELLULAR_HAL_DBG_PRINT ("%s %d QMI wwan iface is NULL\n", __FUNCTION__, __LINE__);
+        pDeviceOpenCtx->enOpenStatus  = DEVICE_OPEN_STATUS_NOT_READY;
+        pDeviceOpenCtx->uiCurrentStep = MODEM_OPEN_STATE_NOTIFY;
+        cellular_hal_qmi_device_open_step(task);
+        return;
+    }
+
     snprintf(pstQMIContext->wwan_iface, sizeof(pstQMIContext->wwan_iface), "%s", wwan_ifacename);
     pDeviceOpenCtx->enOpenStatus = DEVICE_OPEN_STATUS_READY;
     CELLULAR_HAL_DBG_PRINT ("%s %d QMI Device at '%s' ready, wwan iface '%s'\n", __FUNCTION__, __LINE__, qmi_device_get_path_display (device), gpstQMIContext->wwan_iface);
@@ -1527,6 +1541,20 @@ static void cellular_hal_qmi_device_open_step( GTask *task )
             CellularDeviceContextCBStruct *pstDeviceCtxCB = NULL;
 
             pstDeviceCtxCB  = &(pDeviceOpenCtx->stDeviceCtxCB);
+
+            //Verify whether QMI device is opened or not
+            if ( pDeviceOpenCtx->enOpenStatus  == DEVICE_OPEN_STATUS_NOT_READY)
+            {
+                 CELLULAR_HAL_DBG_PRINT("%s %d - QMI device is not opened\n",__FUNCTION__,__LINE__);
+                 //Needs to close the QMI device
+                 qmi_device_close_async (gpstQMIContext->qmiDevice,
+                            5,
+                            NULL,
+                            NULL,
+                            NULL);
+                 g_object_unref(gpstQMIContext->qmiDevice);
+                 gpstQMIContext->qmiDevice = NULL;
+            }
 
             //Send QMI ready status if CB is not null
             if( NULL != pstDeviceCtxCB->device_open_status_cb )
