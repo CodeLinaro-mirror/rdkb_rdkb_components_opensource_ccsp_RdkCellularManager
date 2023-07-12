@@ -55,7 +55,6 @@
 #include "cellularmgr_plugin_main_apis.h"
 #include "poam_irepfo_interface.h"
 #include "sys_definitions.h"
-#include "cellularmgr_sm.h"
 #include "dmsb_tr181_psm_definitions.h"
 #include "ccsp_trace.h"
 #include "msgpack.h"
@@ -66,6 +65,10 @@
 #if RBUS_BUILD_FLAG_ENABLE
 #include "cellularmgr_rbus_events.h"
 extern CellularMGR_rbusSubListSt gRBUSSubListSt;
+#endif
+
+#ifndef CELLULAR_MGR_LITE
+#include "cellularmgr_sm.h"
 #endif
 /**********************************************************************
                 STRUCTURE AND CONSTANT DEFINITIONS
@@ -79,6 +82,7 @@ extern CellularMGR_rbusSubListSt gRBUSSubListSt;
                 FUNCTION DEFINITIION
 **********************************************************************/
 
+#ifndef CELLULAR_MGR_LITE
 static int CellularMgr_InitializeContextDefaultProfile( CellularContextInitInputStruct *pstCtxInputStruct )
 {
     int retPsmGet = CCSP_SUCCESS;
@@ -299,14 +303,17 @@ static int CellularMgr_InitializeContextDefaultProfile( CellularContextInitInput
 
     return retPsmGet;
 }
+#endif
 
 ANSC_STATUS DmlCellularInitialize ( ANSC_HANDLE  hDml )
 {
     ANSC_STATUS                    returnStatus   =  ANSC_STATUS_SUCCESS;
-	PCELLULARMGR_CELLULAR_DATA     pMyObject      =  (PCELLULARMGR_CELLULAR_DATA) hDml;
+    PCELLULARMGR_CELLULAR_DATA     pMyObject      =  (PCELLULARMGR_CELLULAR_DATA) hDml;
     PCELLULAR_DML_INFO             pstDmlCellular =  NULL;
+#ifndef CELLULAR_MGR_LITE
     CellularContextInitInputStruct stCtxInputStruct = { 0 };
     CellularMgrSMInputStruct       stStateMachineInput = { 0 };
+#endif
     INT                            iLoopCount;
 #if RBUS_BUILD_FLAG_ENABLE
     pthread_t                      rBusThread;
@@ -407,6 +414,7 @@ ANSC_STATUS DmlCellularInitialize ( ANSC_HANDLE  hDml )
     /* Assign to master structure */
     pMyObject->pstDmlCellular = pstDmlCellular;
 
+#ifndef CELLULAR_MGR_LITE
     //Read all defaults from DB
     stCtxInputStruct.stIfInput.PDPContextNumber   = CELLULAR_PDP_CONTEXT_UNKNOWN;
     stCtxInputStruct.stIfInput.ProxyPort          = 0;
@@ -422,6 +430,7 @@ ANSC_STATUS DmlCellularInitialize ( ANSC_HANDLE  hDml )
     stStateMachineInput.pstDmlCellular = pstDmlCellular;
     memcpy(&(stStateMachineInput.stContextProfile), &(stCtxInputStruct.stIfInput), sizeof(CellularProfileStruct));
     CellularMgr_Start_State_Machine( &stStateMachineInput );
+#endif
 
 #if RBUS_BUILD_FLAG_ENABLE
     //Initiate the thread for Cellular RBUS On-Interval case
@@ -807,7 +816,10 @@ CELLULAR_RADIO_SIGNAL_SUBINFO CellularMgr_GetRadioSignalSubsciptionStatus( void 
 
 int CellularMgr_GetRadioEnvConditions( CELLULAR_INTERFACE_SERVING_INFO *pstServingInfo, CELLULAR_RADIO_SIGNAL_SUBINFO signal )
 {
-    CELLULAR_RDK_STATUS            enRDKStatus = (CELLULAR_RDK_STATUS)CellularMgrSMGetCurrentState( );
+    CELLULAR_RDK_STATUS   enRDKStatus = RDK_STATUS_DOWN;
+#ifndef CELLULAR_MGR_LITE
+    enRDKStatus = (CELLULAR_RDK_STATUS)CellularMgrSMGetCurrentState( );
+#endif
     static CELLULAR_RADIO_ENV_CONDITIONS  enRadioEnvCondition = RADIO_ENV_CONDITION_UNAVAILABLE;
     static CellularSignalInfoStruct stSignalInfo = { 0 };
     
@@ -958,6 +970,7 @@ void* CellularMgr_RebootDeviceThread(void* arg)
 
 int CellularMgr_ServingSystemInfo( CELLULAR_INTERFACE_INFO  *pstInterfaceInfo, CELLULAR_INTERFACE_CONTEXTPROFILE_INFO *pstContextProfileInfo)
 {
+#ifndef CELLULAR_MGR_LITE
     int registration_status;
     int roaming_status;
     int attach_status;
@@ -979,10 +992,12 @@ int CellularMgr_ServingSystemInfo( CELLULAR_INTERFACE_INFO  *pstInterfaceInfo, C
              pstContextProfileInfo->Status = CONTEXTPROFILE_STATUS_INACTIVE;
         }
     }
+#endif
     return RETURN_OK;
 }
 int CellularMgr_SetModemEnable( BOOLEAN bEnable )
 {
+#ifndef CELLULAR_MGR_LITE
 #if RBUS_BUILD_FLAG_ENABLE
     BOOLEAN bPrevEnable = CellularMgrSMGetCellularEnable( );
     CellularMgr_RBUS_Events_Publish_X_RDK_Enable(bPrevEnable, bEnable);
@@ -993,7 +1008,8 @@ int CellularMgr_SetModemEnable( BOOLEAN bEnable )
     {
         return RETURN_ERROR;
     }
-
+#endif
+    // allow a dummy syscfg set enable? TODO
     if ((syscfg_set_commit(NULL, "cellularmgr_enable", (bEnable==TRUE)?"true":"false") != 0))
     {
         CcspTraceError(("%s syscfg_set failed  for X_RDK_Enable\n",__FUNCTION__));
@@ -1019,7 +1035,10 @@ int CellularMgr_GetModemCurrentICCID( char *pcICCID )
 
 int CellularMgr_GetNetworkPacketStatisticsInfo( PCELLULAR_INTERFACE_STATS_INFO pstStatsInfo )
 {
-    CELLULAR_RDK_STATUS  enRDKStatus = (CELLULAR_RDK_STATUS)CellularMgrSMGetCurrentState( );
+    CELLULAR_RDK_STATUS  enRDKStatus = RDK_STATUS_DOWN;
+#ifndef CELLULAR_MGR_LITE
+    enRDKStatus = (CELLULAR_RDK_STATUS)CellularMgrSMGetCurrentState( );
+#endif
 
     //Needs to collect statistics only when network connected case
     if( enRDKStatus == RDK_STATUS_CONNECTED )
@@ -1118,7 +1137,7 @@ int CellularMgr_GetUICCSlotInfo(UINT uiSlotID, PCELLULAR_UICC_SLOT_INFO  pstUICC
 
 int CellularMgr_GetActiveCardStatus( CELLULAR_INTERFACE_SIM_STATUS *enCardStatus )
 {
-    CellularUICCStatus_t card_status;
+    CellularUICCStatus_t card_status = CELLULAR_UICC_STATUS_EMPTY;
 
     *enCardStatus = SIM_STATUS_EMPTY;
 

@@ -54,6 +54,18 @@ AC_ARG_ENABLE([gtestapp],
              [echo "Gtestapp is disabled"])
 AM_CONDITIONAL([WITH_GTEST_SUPPORT], [test x$GTEST_SUPPORT_ENABLED = xtrue])
 
+AC_ARG_ENABLE([cellularmgrlite],
+             AS_HELP_STRING([--enable-cellularmgrlite],[enable cellular mgr lite mode (default is no)]),
+             [
+               case "${enableval}" in
+                yes) CELLULAR_MGR_LITE_ENABLED=true ;;
+                no) CELLULAR_MGR_LITE_ENABLED=false ;;
+                 *) AC_MSG_ERROR([bad value ${enableval} for --enable-cellularmgrlite ]);;
+               esac
+             ],
+             [CELLULAR_MGR_LITE_ENABLED=false])
+AM_CONDITIONAL([CELLULAR_MGR_LITE], [test x$CELLULAR_MGR_LITE_ENABLED = xtrue])
+
 # Checks for programs.
 AC_PROG_CC
 AC_PROG_CXX

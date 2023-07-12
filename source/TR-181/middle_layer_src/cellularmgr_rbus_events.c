@@ -65,7 +65,10 @@ void* CellularMgr_RBUS_Events_Monitor_Thread( void *arg )
         }
 
         /* Fetching Cellular Current State */
-        CELLULAR_RDK_STATUS  X_RDK_Status = CellularMgrSMGetCurrentState( );
+        CELLULAR_RDK_STATUS  X_RDK_Status = RDK_STATUS_DOWN;
+#ifndef CELLULAR_MGR_LITE
+        X_RDK_Status = CellularMgrSMGetCurrentState( );
+#endif
 
         if( ( X_RDK_Status != RDK_STATUS_DOWN ) &&
             ( X_RDK_Status != RDK_STATUS_DEACTIVATED ) )

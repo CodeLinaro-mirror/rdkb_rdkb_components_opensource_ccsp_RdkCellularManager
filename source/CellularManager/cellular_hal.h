@@ -55,7 +55,9 @@
 #include <gio/gio.h>
 #include <glib-unix.h>
 
+#ifndef CELLULAR_MGR_LITE
 #include <libqmi-glib.h>
+#endif
 
 /**********************************************************************
                 STRUCTURE AND CONSTANT DEFINITIONS
@@ -66,7 +68,9 @@
 */
 
 /** For now we are supporting QMI library */
+#ifndef CELLULAR_MGR_LITE
 #define QMI_SUPPORT
+#endif
 
 #define RETURN_ERROR        (-1)
 #define RETURN_OK           (0)

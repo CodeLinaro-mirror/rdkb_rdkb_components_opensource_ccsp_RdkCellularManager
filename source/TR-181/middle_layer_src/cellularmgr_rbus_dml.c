@@ -332,7 +332,10 @@ static rbusError_t Cellular_GetParamStringValue_rbus(rbusHandle_t handle, rbusPr
     }
     if(strcmp(context.name, "X_RDK_Status") == 0)
     {
-        pstDmlCellular->X_RDK_Status = CellularMgrSMGetCurrentState( );
+        pstDmlCellular->X_RDK_Status = RDK_STATUS_DOWN;
+#ifndef CELLULAR_MGR_LITE
+pstDmlCellular->X_RDK_Status = CellularMgrSMGetCurrentState( );
+#endif
         if (pstDmlCellular->X_RDK_Status == RDK_STATUS_DOWN)
         {
             rbusProperty_SetString(property, "DOWN");
@@ -683,7 +686,10 @@ static rbusError_t Cellular_Interface_GetParamBoolValue_rbus(rbusHandle_t handle
     else if(strcmp(context.name, "X_RDK_PhyConnectedStatus") == 0)
     {
         /* State Registed or Connected then Physical Status should be true or false */
-        CellularPolicySmState_t smState = CellularMgrSMGetCurrentState( );
+        CellularPolicySmState_t smState = CELLULAR_STATE_DOWN;
+#ifndef CELLULAR_MGR_LITE
+        smState = CellularMgrSMGetCurrentState( );
+#endif
 
         if( ( CELLULAR_STATE_REGISTERED == smState ) ||
             ( CELLULAR_STATE_CONNECTED == smState ) )
@@ -805,7 +811,10 @@ static rbusError_t Cellular_Interface_GetParamStringValue_rbus(rbusHandle_t hand
     }
     else if(strcmp(context.name, "X_RDK_RegisteredService") == 0)
     {
+        pstInterfaceInfo->X_RDK_RegisteredService = REGISTERED_SERVICE_NONE;
+#ifndef CELLULAR_MGR_LITE
         CellularMgrGetNetworkRegisteredService(&pstInterfaceInfo->X_RDK_RegisteredService);
+#endif
         if (pstInterfaceInfo->X_RDK_RegisteredService == REGISTERED_SERVICE_PS)
         {
             rbusProperty_SetString(property, "PS");
@@ -1723,9 +1732,10 @@ rbusError_t ContextProfile_Synchronize_rbus(void* ctx)
     for( i = 0; i < pstInterfaceInfo->ulContextProfileNoOfEntries; i++ )
     {
         PCELLULAR_INTERFACE_CONTEXTPROFILE_INFO    pstContextProfileInfo = &(pstInterfaceInfo->pstContextProfileInfo[i]);
-
+#ifndef CELLULAR_MGR_LITE
         //Get current context information
         CellularMgrGetCurrentPDPContextStatusInformation( pstContextProfileInfo );
+#endif
     }
     return RBUS_ERROR_SUCCESS;
 }

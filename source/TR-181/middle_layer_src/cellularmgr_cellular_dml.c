@@ -211,7 +211,10 @@ Cellular_GetParamUlongValue
     /* check the parameter name and return the corresponding value */
     if( AnscEqualString(ParamName, "X_RDK_Status", TRUE))   
     {
+        pstDmlCellular->X_RDK_Status = RDK_STATUS_DOWN;
+#ifndef CELLULAR_MGR_LITE
         pstDmlCellular->X_RDK_Status = CellularMgrSMGetCurrentState( );
+#endif
         *puLong = pstDmlCellular->X_RDK_Status;
         return TRUE;
     }
@@ -845,7 +848,10 @@ Cellular_Interface_GetParamBoolValue
     if( AnscEqualString(ParamName, "X_RDK_PhyConnectedStatus", TRUE))   
     {
         /* State Registed or Connected then Physical Status should be true or false */
-        CellularPolicySmState_t smState = CellularMgrSMGetCurrentState( );
+        CellularPolicySmState_t smState = CELLULAR_STATE_DOWN;
+#ifndef CELLULAR_MGR_LITE
+        smState = CellularMgrSMGetCurrentState( );
+#endif
 
         if( ( CELLULAR_STATE_REGISTERED == smState ) || 
             ( CELLULAR_STATE_CONNECTED == smState ) )
@@ -864,7 +870,10 @@ Cellular_Interface_GetParamBoolValue
     if( AnscEqualString(ParamName, "X_RDK_LinkAvailableStatus", TRUE))   
     {
         /* State Connected then Link Available Status should be true or false */
-        CellularPolicySmState_t smState = CellularMgrSMGetCurrentState( );
+        CellularPolicySmState_t smState = CELLULAR_STATE_DOWN;
+#ifndef CELLULAR_MGR_LITE
+        smState = CellularMgrSMGetCurrentState( );
+#endif
 
         if ( CELLULAR_STATE_CONNECTED == smState )
         {
@@ -999,7 +1008,10 @@ Cellular_Interface_GetParamUlongValue
 
     if( AnscEqualString(ParamName, "X_RDK_RegisteredService", TRUE))   
     {
+        pstInterfaceInfo->X_RDK_RegisteredService = REGISTERED_SERVICE_NONE;
+#ifndef CELLULAR_MGR_LITE
         CellularMgrGetNetworkRegisteredService(&pstInterfaceInfo->X_RDK_RegisteredService);
+#endif
         *puLong = pstInterfaceInfo->X_RDK_RegisteredService;
         return TRUE;
     }
