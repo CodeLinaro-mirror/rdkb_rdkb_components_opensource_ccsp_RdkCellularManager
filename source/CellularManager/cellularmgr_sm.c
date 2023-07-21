@@ -736,6 +736,15 @@ static CellularPolicySmState_t TransitionConnectedStopNetwork( void )
     CcspTraceInfo(("%s %d: Flush the interface list\n", __FUNCTION__, __LINE__));
     v_secure_system("conntrack -F");
 
+    //PhyStatus should be down when we are unable to use Modem
+    if( FALSE == gpstCellularPolicyCtrl->bRDKEnable )
+    {
+        CcspTraceInfo(("%s - Updating physical status to DOWN for this '%s' interface\n", __FUNCTION__, gpstCellularPolicyCtrl->acWANIfName));
+        if ( CellularMgrUpdatePhyStatus (gpstCellularPolicyCtrl->acWANIfName, DEVICE_OPEN_STATUS_NOT_READY) != RETURN_OK)
+        {
+             CcspTraceInfo(("%s %d: Failed to set PhyStatus in Interface table\n", __FUNCTION__, __LINE__));
+        }
+     }
 
     //LinkStatus should be down
     CcspTraceInfo(("%s - Updating link status to DOWN for this '%s' interface \n", __FUNCTION__, gpstCellularPolicyCtrl->acWANIfName));
