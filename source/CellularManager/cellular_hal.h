@@ -2,7 +2,7 @@
  * If not stated otherwise in this file or this component's LICENSE file the
  * following copyright and licenses apply:
  *
- * Copyright 2022 Sky
+ * Copyright 2022 RDK Management
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,12 +30,12 @@
  *
  * @defgroup CELLULAR_HAL_TYPES   CELLULAR HAL Data Types
  * @ingroup  CELLULAR_HAL
- * 
+ *
  * @defgroup CELLULAR_HAL_APIS   CELLULAR HAL APIs
  * @ingroup  CELLULAR_HAL
  *
  **/
- 
+
 #ifndef _CELLULAR_HAL_H_
 #define _CELLULAR_HAL_H_
 
@@ -112,7 +112,7 @@
 *  This struct is for cellular object.
 */
 
-/**Status of the cellular interface.*/
+/** Status of the cellular interface. */
 typedef enum _CellularInterfaceStatus_t {
     IF_UP = 1,
     IF_DOWN,
@@ -148,9 +148,9 @@ typedef enum _CellularPrefAccessTechnology_t {
 
 /** List of Packet Data Protocol Types */
 typedef enum _CellularPDPType_t
-{ 
+{
     CELLULAR_PDP_TYPE_IPV4         = 0,
-    CELLULAR_PDP_TYPE_PPP, 
+    CELLULAR_PDP_TYPE_PPP,
     CELLULAR_PDP_TYPE_IPV6,
     CELLULAR_PDP_TYPE_IPV4_OR_IPV6
 
@@ -158,16 +158,16 @@ typedef enum _CellularPDPType_t
 
 /** List of PDP Authentication Types */
 typedef enum _CellularPDPAuthentication_t
-{ 
+{
     CELLULAR_PDP_AUTHENTICATION_NONE    = 0,
-    CELLULAR_PDP_AUTHENTICATION_PAP , 
+    CELLULAR_PDP_AUTHENTICATION_PAP ,
     CELLULAR_PDP_AUTHENTICATION_CHAP,
 
 }CellularPDPAuthentication_t;
 
-typedef enum _CellularProfileType_t 
-{ 
-    CELLULAR_PROFILE_TYPE_3GPP    = 0, 
+typedef enum _CellularProfileType_t
+{
+    CELLULAR_PROFILE_TYPE_3GPP    = 0,
     CELLULAR_PROFILE_TYPE_3GPP2
 
 } CellularProfileType_t;
@@ -176,12 +176,12 @@ typedef enum _CellularPDPNetworkConfig_t
 {
    CELLULAR_PDP_NETWORK_CONFIG_NAS = 1,
    CELLULAR_PDP_NETWORK_CONFIG_DHCP
-} 
+}
 CellularPDPNetworkConfig_t;
 
 /** The enum with modem operating configurations */
 typedef enum _CellularModemOperatingConfiguration_t
-{ 
+{
     CELLULAR_MODEM_SET_ONLINE     = 1,
     CELLULAR_MODEM_SET_OFFLINE,
     CELLULAR_MODEM_SET_LOW_POWER_MODE,
@@ -197,10 +197,10 @@ typedef enum _CellularModemRegisteredServiceType_t
    CELLULAR_MODEM_REGISTERED_SERVICE_PS,
    CELLULAR_MODEM_REGISTERED_SERVICE_CS,
    CELLULAR_MODEM_REGISTERED_SERVICE_CS_PS
-} 
+}
 CellularModemRegisteredServiceType_t;
 
-/** Registration Status*/
+/** Registration Status */
 typedef enum _CellularRegistrationStatus_t
 {
    DEVICE_REGISTERED = 1,
@@ -209,7 +209,7 @@ typedef enum _CellularRegistrationStatus_t
 }CellularRegistrationStatus_t;
 
 /** Interface Input */
-typedef  struct                                     
+typedef  struct
 {
     int                             ProfileID;
     CellularProfileType_t           ProfileType;
@@ -229,7 +229,7 @@ typedef  struct
 
 } CellularProfileStruct;
 
-typedef  struct                                     
+typedef  struct
 {
     CellularIpFamilyPref_t              enIPFamilyPreference;       ///<Ipv4 or Ipv6 or dual stack
     CellularProfileStruct               stIfInput;                  ///<Interface input like APN, UserName, Password etc...
@@ -239,7 +239,7 @@ typedef  struct
 
 /** IPv4/Ipv6 IP details */
 typedef enum _CellularNetworkIPType_t
-{ 
+{
     CELLULAR_NETWORK_IP_FAMILY_UNKNOWN     = 0,
     CELLULAR_NETWORK_IP_FAMILY_IPV4,
     CELLULAR_NETWORK_IP_FAMILY_IPV6,
@@ -247,7 +247,7 @@ typedef enum _CellularNetworkIPType_t
 
 } CellularNetworkIPType_t;
 
-typedef  struct                                     
+typedef  struct
 {
     char                        WANIFName[16];
     char                        IPAddress[128];
@@ -261,7 +261,7 @@ typedef  struct
 
 } CellularIPStruct;
 
-typedef  struct                                     
+typedef  struct
 {
     unsigned long               BytesSent;
     unsigned long               BytesReceived;
@@ -277,7 +277,7 @@ typedef  struct
 /* UICC/eUICC */
 /** The enum with UICC Form Factors - 1FF/2FF/3FF/4FF */
 typedef enum _CellularUICCFormFactor_t
-{ 
+{
     CELLULAR_UICC_FORM_FACTOR_1FF     = 0,
     CELLULAR_UICC_FORM_FACTOR_2FF,
     CELLULAR_UICC_FORM_FACTOR_3FF,
@@ -285,9 +285,9 @@ typedef enum _CellularUICCFormFactor_t
 
 } CellularUICCFormFactor_t;
 
-/** The enum with current SIM status*/
+/** The enum with current SIM status */
 typedef enum _CellularUICCStatus_t
-{ 
+{
     CELLULAR_UICC_STATUS_VALID     = 0,
     CELLULAR_UICC_STATUS_BLOCKED,
     CELLULAR_UICC_STATUS_ERROR,
@@ -296,14 +296,14 @@ typedef enum _CellularUICCStatus_t
 } CellularUICCStatus_t;
 
 typedef enum _CellularUICCApplication_t
-{ 
+{
     CELLULAR_UICC_APPLICATION_USIM     = 0,
     CELLULAR_UICC_APPLICATION_ISIM,
     CELLULAR_UICC_APPLICATION_ESIM
 
 } CellularUICCApplication_t;
 
-typedef  struct                                     
+typedef  struct
 {
     unsigned char               SlotEnable;
     unsigned char               IsCardPresent;
@@ -318,7 +318,7 @@ typedef  struct
 } CellularUICCSlotInfoStruct;
 
 /** NAS */
-typedef  struct                                     
+typedef  struct
 {
     int                         RSSI;
     int                         RSRQ;
@@ -328,7 +328,7 @@ typedef  struct
 
 } CellularSignalInfoStruct;
 
-typedef  struct                                     
+typedef  struct
 {
     char                                    plmn_name[32];
     unsigned int                            MCC;
@@ -340,8 +340,8 @@ typedef  struct
     unsigned long                           cell_id;
 
 } CellularCurrentPlmnInfoStruct;
-    
-typedef  struct                                     
+
+typedef  struct
 {
     char                                    network_name[32];
     unsigned int                            MCC;
@@ -444,8 +444,8 @@ typedef enum _CellularNetworkPacketStatus_t
 /**
 * @description - Returns Modem Device Available Status
 *
-* @param None
-*    
+* @param  None
+*
 * @return The status of the operation
 * @retval TRUE if modem device presents
 * @retval FALSE if modem device not presents
@@ -461,8 +461,58 @@ cellular_hal_IsModemDevicePresent
 /**
 * @description - Initialise the Cellular HAL
 *
-* @param[in] pstCtxInputStruct - The Input structure to pass to cellular hal initialization function
-* 
+* @param[in] pstCtxInputStruct variable is the Input structure to pass to cellular hal initialization function.
+* <pre>
+*       The members of the CellularContextInitInputStruct structure are defined below:
+*       enIPFamilyPreference    -   It is a CellularIpFamilyPref_t enum type value that represents the Ipv4 or Ipv6 or dual stack.
+*                                   The enum CellularIpFamilyPref_t ranges from 1 to 4.
+*                                   The values of enum type CellularIpFamilyPref_t is defined as below:
+*                                       IP_FAMILY_UNKNOWN   = 1
+*                                       IP_FAMILY_IPV4      = 2
+*                                       IP_FAMILY_IPV6      = 3
+*                                       IP_FAMILY_IPV4_IPV6 = 4
+*       stIfInput               -   It is a variable to a structure CellularProfileStruct that represents the interface input. Example: "{APN, UserName, Password}".
+*                                       ProfileID variable is a integer datatype. The possible range of acceptable values is 0 to (2^31)-1.
+*                                       ProfileType variable is from the enumerated datatype CellularProfileType_t
+*                                           Possible values of ProfileType:
+*                                           CELLULAR_PROFILE_TYPE_3GPP    = 0,
+*                                           CELLULAR_PROFILE_TYPE_3GPP2   = 1
+*                                       PDPContextNumber variable is a integer datatype. The possible range of acceptable values is 0 to (2^31)-1.
+*                                       PDPType variable is from the enumerated datatype CellularPDPType_t
+*                                           CELLULAR_PDP_TYPE_IPV4         = 0,
+*                                           CELLULAR_PDP_TYPE_PPP          = 1,
+*                                           CELLULAR_PDP_TYPE_IPV6         = 2,
+*                                           CELLULAR_PDP_TYPE_IPV4_OR_IPV6 = 3
+*                                       PDPAuthentication variable is from the enumerated datatype CellularPDPAuthentication_t
+*                                           CELLULAR_PDP_AUTHENTICATION_NONE    = 0,
+*                                           CELLULAR_PDP_AUTHENTICATION_PAP     = 1,
+*                                           CELLULAR_PDP_AUTHENTICATION_CHAP    = 2,
+*                                       PDPNetworkConfig variable is from the enumerated datatype CellularPDPNetworkConfig_t
+*                                           CELLULAR_PDP_NETWORK_CONFIG_NAS = 1,
+*                                           CELLULAR_PDP_NETWORK_CONFIG_DHCP = 2
+*                                       ProfileName variable is a character array. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+*                                       APN variable is a character array. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+*                                       Username variable is a character array. The buffer size should be atleast 256 bytes long. It is a vendor specific value.
+*                                       Password variable is a character array. The buffer size should be atleast 256 bytes long. It is a vendor specific value.
+*                                       Proxy variable is a character array. The buffer size should be atleast 45 bytes long. It is a vendor specific value.
+*                                       ProxyPort variable is a Unsigned integer datatype. The possible range of acceptable values is 0 to 65535. It is a vendor specific value.
+*                                       bIsNoRoaming variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+*                                       bIsAPNDisabled variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+*                                       bIsThisDefaultProfile variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+*       enPreferenceTechnology  -   It is a CellularPrefAccessTechnology_t enum type value that represents the Preference technology like LTE, 3GPP etc.
+*                                   The enum CellularPrefAccessTechnology_t ranges from 1 to 8.
+*                                   The values of CellularPrefAccessTechnology_t enum type is defined as below:
+*                                       PREF_GPRS         = 1
+*                                       PREF_EDGE         = 2
+*                                       PREF_UMTS         = 3
+*                                       PREF_UMTSHSPA     = 4
+*                                       PREF_CDMA2000OneX = 5
+*                                       PREF_CDMA2000HRPD = 6
+*                                       PREF_LTE          = 7
+*                                       PREF_NR           = 8
+* </pre>
+*
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -478,11 +528,28 @@ cellular_hal_init
 /**
 * @description - This callback sends to upper layer when after successfully open cellular device context
 *
-* @param device_name - The param contains the modem device name.
-* @param wan_ifname - This param contains the WAN interface name
-* @param device_open_status - The enum filled with Cellular Device Open Status Events - Not Ready/In Progress/Ready.
-* @param modem_operating_mode - The enum filled with modem operating configurations
-*  
+* @param[in] device_name variable is a character pointer points the modem device name.
+*                      \n The buffer size should be atleast 16 bytes long.
+*                      \n It is a vendor specific value.
+* @param[in] wan_ifname variable is a character pointer points the WAN interface name.
+*                      \n The buffer size should be atleast 16 bytes long. Example: "wwan0"
+* @param[in] device_open_status variable is from the enumerated datatype.
+* <pre>
+*              Possible values of device_open_status:
+*              DEVICE_OPEN_STATUS_NOT_READY = 1,
+*              DEVICE_OPEN_STATUS_INPROGRESS = 2,
+*              DEVICE_OPEN_STATUS_READY = 3,
+* </pre>
+* @param[in] modem_operating_mode variable is from the enumerated datatype.
+* <pre>
+*              Possible values of modem_operating_mode:
+*              CELLULAR_MODEM_SET_ONLINE = 1,
+*              CELLULAR_MODEM_SET_OFFLINE = 2,
+*              CELLULAR_MODEM_SET_LOW_POWER_MODE = 3,
+*              CELLULAR_MODEM_SET_RESET = 4,
+*              CELLULAR_MODEM_SET_FACTORY_RESET = 5
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -494,9 +561,46 @@ typedef int (*cellular_device_open_status_api_callback)( char *device_name, char
 /**
 * @description - This callback sends to upper layer when after successfully removed modem from device
 *
-* @param device_name - The param contains the modem device name.
-* @param device_detection_status - This enum contains the Cellular Device Detection Status Events  
-*  
+* @param[in] device_name variable is a character pointer points the modem device name.
+*                      \n The buffer size should be atleast 16 bytes long.
+*                      \n It is a vendor specific value.
+* @param[in] device_detection_status variable is from the enumerated datatype.
+* <pre>
+*              Possible values of device_detection_status:
+*              DEVICE_DETECTED = 1,
+*              DEVICE_REMOVED = 2,
+* </pre>
+* @param[in] device_open_status_cb is a structure member of cellular_device_open_status_api_callback function.
+* <pre>
+*              device_name variable is a character pointer points the modem device name.
+*                  The buffer size should be atleast 16 bytes long.
+*                  It is a vendor specific value.
+*              wan_ifname variable is a character pointer points the WAN interface name.
+*                  The buffer size should be atleast 16 bytes long. Example: "wwan0"
+*              device_open_status variable is from the enumerated datatype.
+*                  Possible values of device_open_status:
+*                  DEVICE_OPEN_STATUS_NOT_READY = 1,
+*                  DEVICE_OPEN_STATUS_INPROGRESS = 2,
+*                  DEVICE_OPEN_STATUS_READY = 3,
+*              modem_operating_mode variable is from the enumerated datatype.
+*                  Possible values of modem_operating_mode:
+*                  CELLULAR_MODEM_SET_ONLINE = 1,
+*                  CELLULAR_MODEM_SET_OFFLINE = 2,
+*                  CELLULAR_MODEM_SET_LOW_POWER_MODE = 3,
+*                  CELLULAR_MODEM_SET_RESET = 4,
+*                  CELLULAR_MODEM_SET_FACTORY_RESET = 5
+* </pre>
+* @param[in] device_remove_status_cb is a structure member of cellular_device_removed_status_api_callback function.
+* <pre>
+*              device_name variable is a character pointer points the modem device name.
+*                  The buffer size should be atleast 16 bytes long.
+*                  It is a vendor specific value.
+*              device_detection_status variable is from the enumerated datatype.
+*                  Possible values of device_detection_status:
+*                  DEVICE_DETECTED = 1,
+*                  DEVICE_REMOVED = 2,
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -504,7 +608,7 @@ typedef int (*cellular_device_open_status_api_callback)( char *device_name, char
 */
 typedef int (*cellular_device_removed_status_api_callback)( char *device_name, CellularDeviceDetectionStatus_t device_detection_status );
 
-typedef  struct                                     
+typedef  struct
 {
     cellular_device_open_status_api_callback        device_open_status_cb;
     cellular_device_removed_status_api_callback     device_remove_status_cb;
@@ -514,10 +618,38 @@ typedef  struct
 
 /* cellular_hal_open_device function */
 /**
-* @description - This API inform lower layer to create/open device. 
+* @description - This API inform lower layer to create/open device.
 *
-* @param[in] pstDeviceCtxCB - The structure receives function pointers for device open/remove status response from driver.
-*                                              
+* @param[in] pstDeviceCtxCB variable is the structure receives function pointers for device open/remove status response from driver.
+* <pre>
+*                device_open_status_cb is a structure member of cellular_device_open_status_api_callback function.
+*                    device_name variable is a character pointer points the modem device name.
+*                        The buffer size should be atleast 16 bytes long.
+*                        It is a vendor specific value.
+*                    wan_ifname variable is a character pointer points the WAN interface name.
+*                        The buffer size should be atleast 16 bytes long. Example: "wwan0"
+*                    device_open_status variable is from the enumerated datatype.
+*                        Possible values of device_open_status:
+*                        DEVICE_OPEN_STATUS_NOT_READY = 1,
+*                        DEVICE_OPEN_STATUS_INPROGRESS = 2,
+*                        DEVICE_OPEN_STATUS_READY = 3,
+*                    modem_operating_mode variable is from the enumerated datatype.
+*                        Possible values of modem_operating_mode:
+*                        CELLULAR_MODEM_SET_ONLINE = 1,
+*                        CELLULAR_MODEM_SET_OFFLINE = 2,
+*                        CELLULAR_MODEM_SET_LOW_POWER_MODE = 3,
+*                        CELLULAR_MODEM_SET_RESET = 4,
+*                        CELLULAR_MODEM_SET_FACTORY_RESET = 5
+*                device_remove_status_cb is a structure member of cellular_device_removed_status_api_callback function.
+*                    device_name variable is a character pointer points the modem device name.
+*                        The buffer size should be atleast 16 bytes long.
+*                        It is a vendor specific value.
+*                    device_detection_status variable is from the enumerated datatype.
+*                        Possible values of device_detection_status:
+*                        DEVICE_DETECTED = 1,
+*                        DEVICE_REMOVED = 2,
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -529,8 +661,8 @@ int cellular_hal_open_device(CellularDeviceContextCBStruct *pstDeviceCtxCB);
 /**
 * @description - Returns Modem Control Interface Opened or Not
 *
-* @param None
-*        
+* @param  None
+*
 * @return The status of the operation
 * @retval TRUE if modem device opened
 * @retval FALSE if modem device not opened
@@ -542,11 +674,17 @@ unsigned char cellular_hal_IsModemControlInterfaceOpened( void );
 /**
 * @description - This callback sends to upper layer when after successfully select cellular device slot
 *
-* @param slot_name - This param contains the slot name.
-* @param slot_type - This param contains the slot type.
-* @param slot_num - This param contains the slot num.
-* @param device_slot_status - The enum filled with Device Slot Statuses.
-*        
+* @param[in] slot_name variable is a character pointer points the slot name. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+* @param[in] slot_type variable is a character pointer points the slot type. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+* @param[in] slot_num variable is a integer datatype contains the slot num. It is a vendor specific value.
+* @param[in] device_slot_status variable is from the enumerated datatype.
+* <pre>
+*              Possibe values of device_slot_status:
+*              DEVICE_SLOT_STATUS_NOT_READY = 1,
+*              DEVICE_SLOT_STATUS_SELECTING = 2,
+*              DEVICE_SLOT_STATUS_READY = 3,
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -556,10 +694,20 @@ typedef int (*cellular_device_slot_status_api_callback)( char *slot_name, char *
 
 /* cellular_hal_select_device_slot function */
 /**
-* @description - This API inform lower layer to select slot for opened device. 
+* @description - This API inform lower layer to select slot for opened device.
 *
-* @param[in] device_slot_status_cb - The function pointer which receives device slot status response from driver.
-*                                              
+* @param[in] device_slot_status_cb variable is the function pointer which receives device slot status response from driver.
+* <pre>
+*                slot_name variable is a character pointer points the slot name. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+*                slot_type variable is a character pointer points the slot type. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+*                slot_num variable is a integer datatype contains the slot num. It is a vendor specific value.
+*                device_slot_status variable is from the enumerated datatype.
+*                    Possibe values of device_slot_status:
+*                    DEVICE_SLOT_STATUS_NOT_READY = 1,
+*                    DEVICE_SLOT_STATUS_SELECTING = 2,
+*                    DEVICE_SLOT_STATUS_READY = 3,
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -570,10 +718,12 @@ int cellular_hal_select_device_slot(cellular_device_slot_status_api_callback dev
 /* cellular_hal_sim_power_enable function */
 /**
 * @description - This API perform to enable/disable SIM power from particular slot
-*                    
-* @param[in] slot_id - This param will intimate to lower layer to slot id to be enable/disable
-* @param[in] enable - This param will intimate to lower layer to enable/disable UICC power
-*                    
+*
+* @param[in] slot_id variable is a unsigned integer will intimate to lower layer to slot id to be enable/disable
+*                      \n The possible values can be 1 or 2 and depends on number of SIM slots provided by vendor.
+* @param[in] enable variable is a unsigned character will intimate to lower layer to enable/disable UICC power
+*                      \n The possible values are TRUE / FALSE.
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -583,12 +733,13 @@ int cellular_hal_sim_power_enable(unsigned int slot_id, unsigned char enable);
 
 /* cellular_hal_get_total_uicc_slots function */
 /**
-* @description - This API get UICC total slots count from modem 
-* 
+* @description - This API get UICC total slots count from modem
+*
 * @param[in] None
-*        
-* @param[out] total_count - This variable receives the total count of UICC slot.
-*                                              
+*
+* @param[out] total_count variable is a unsigned integer pointer which points the total count of UICC slot.
+*                         \n The possible values can be 1 or 2 and depends on number of SIM slots provided by vendor.
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -598,11 +749,36 @@ int cellular_hal_get_total_no_of_uicc_slots(unsigned int *total_count);
 
 /* cellular_hal_get_uicc_slot_info function */
 /**
-* @description - This API get UICC slot information from modem 
+* @description - This API get UICC slot information from modem
 *
-* @param[in] slot_index   - Index of UICC slot.
-* @param[out] pstSlotInfo - The strcture filled UICC slot information by lower layer.
-*                                              
+* @param[in] slot_index variable is a unsigned integer which contains index of UICC slot. The possible range of acceptable values is 0 to (2^32)-1.
+* @param[out] pstSlotInfo - Pointer to structure CellularUICCSlotInfoStruct that needs to be updated.
+* <pre>
+*               slotEnable variable is a unsigned character. The possible values are TRUE / FALSE.
+*               IsCardPresent variable is a unsigned character. The possible values are TRUE / FALSE.
+*               CardEnable variable is a unsigned character. The possible values are TRUE / FALSE.
+*               FormFactor variable is from enumerated datatype CellularUICCFormFactor_t
+*                   Possible values of FormFactor:
+*                   CELLULAR_UICC_FORM_FACTOR_1FF     = 0,
+*                   CELLULAR_UICC_FORM_FACTOR_2FF     = 1,
+*                   CELLULAR_UICC_FORM_FACTOR_3FF     = 2,
+*                   CELLULAR_UICC_FORM_FACTOR_4FF     = 3
+*               Application variable is from enumerated datatype CellularUICCApplication_t
+*                   Possible values of Application:
+*                   CELLULAR_UICC_APPLICATION_USIM     = 0,
+*                   CELLULAR_UICC_APPLICATION_ISIM     = 1,
+*                   CELLULAR_UICC_APPLICATION_ESIM     = 2
+*               Status variable is from enumerated datatype CellularUICCStatus_t
+*                   Possible values of Status:
+*                   CELLULAR_UICC_STATUS_VALID     = 0,
+*                   CELLULAR_UICC_STATUS_BLOCKED   = 1,
+*                   CELLULAR_UICC_STATUS_ERROR     = 2,
+*                   CELLULAR_UICC_STATUS_EMPTY     = 3
+*               MnoName variable is a character array. The buffer size should be atleast 32 bytes long. It is a vendor specific value.
+*               iccid variable is a character array. The buffer size should be atleast 20 bytes long. It is a vendor specific value.
+*               msisdn variable is a character array. The buffer size should be atleast 20 bytes long. It is a vendor specific value.
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -612,12 +788,20 @@ int cellular_hal_get_uicc_slot_info(unsigned int slot_index, CellularUICCSlotInf
 
 /* cellular_hal_get_active_card_status function */
 /**
-* @description - This API get current active card status information from modem 
+* @description - This API get current active card status information from modem
 *
 * @param[in] None
-*        
-* @param[out] CellularUICCStatus_t - The enum filled with current SIM status by lower layer.
-*                                              
+*
+* @param[out] card_status variable is from the enumerated datatype CellularUICCStatus_t.
+*             \n card_status returns the SIM card status. It can be valid / blocked / error / empty.
+* <pre>
+*                   Possible values of card_status:
+*                   CELLULAR_UICC_STATUS_VALID     = 0,
+*                   CELLULAR_UICC_STATUS_BLOCKED   = 1,
+*                   CELLULAR_UICC_STATUS_ERROR     = 2,
+*                   CELLULAR_UICC_STATUS_EMPTY     = 3
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -629,10 +813,28 @@ int cellular_hal_get_active_card_status(CellularUICCStatus_t *card_status);
 /**
 * @description - This callback sends to upper layer when after successfully registered modem with network
 *
-* @param device_registration_status - The enum filled with Device Registration Status
-* @param roaming_status - The enum filled with Device Roaming Status - On/Off
-* @param registered_service - The enum filled with Registered service type.
-*        
+* @param[in] device_registration_status variable is from the enumerated datatype CellularDeviceNASStatus_t
+* <pre>
+*          Possible values of device_registration:
+*          DEVICE_NAS_STATUS_NOT_REGISTERED = 1,
+*          DEVICE_NAS_STATUS_REGISTERING = 2,
+*          DEVICE_NAS_STATUS_REGISTERED =3,
+* </pre>
+* @param[in] roaming_status variable is from the enumerated datatype CellularDeviceNASRoamingStatus_t
+* <pre>
+*          Possible values of roaming_status:
+*          DEVICE_NAS_STATUS_ROAMING_OFF = 1,
+*          DEVICE_NAS_STATUS_ROAMING_ON = 2,
+* </pre>
+* @param[in] registered_service variable is from the enumerated datatype CellularModemRegisteredServiceType_t
+* <pre>
+*          Possible values of registered_device:
+*          CELLULAR_MODEM_REGISTERED_SERVICE_NONE = 0,
+*          CELLULAR_MODEM_REGISTERED_SERVICE_PS = 1,
+*          CELLULAR_MODEM_REGISTERED_SERVICE_CS = 2,
+*          CELLULAR_MODEM_REGISTERED_SERVICE_CS_PS = 3
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -644,10 +846,31 @@ typedef int (*cellular_device_registration_status_callback)( CellularDeviceNASSt
 
 /* cellular_hal_monitor_device_registration function */
 /**
-* @description - This API inform lower layer to monitor device registration 
+* @description - This API inform lower layer to monitor device registration
 *
-* @param[in] cellular_device_registration_status_callback - The function pointer which receives device registration status response from lower layer.
-*                                              
+* @param[in] device_registration_status_cb is a function pointer which receives device registration status response from lower layer.
+* @param[in] device_registration_status variable is from the enumerated datatype CellularDeviceNASStatus_t
+* <pre>
+*          Possible values of device_registration:
+*          DEVICE_NAS_STATUS_NOT_REGISTERED = 1,
+*          DEVICE_NAS_STATUS_REGISTERING = 2,
+*          DEVICE_NAS_STATUS_REGISTERED =3,
+* </pre>
+* @param[in] roaming_status variable is from the enumerated datatype CellularDeviceNASRoamingStatus_t
+* <pre>
+*          Possible values of roaming_status:
+*          DEVICE_NAS_STATUS_ROAMING_OFF = 1,
+*          DEVICE_NAS_STATUS_ROAMING_ON = 2,
+* </pre>
+* @param[in] registered_service variable is from the enumerated datatype CellularModemRegisteredServiceType_t
+* <pre>
+*          Possible values of registered_device:
+*          CELLULAR_MODEM_REGISTERED_SERVICE_NONE = 0,
+*          CELLULAR_MODEM_REGISTERED_SERVICE_PS = 1,
+*          CELLULAR_MODEM_REGISTERED_SERVICE_CS = 2,
+*          CELLULAR_MODEM_REGISTERED_SERVICE_CS_PS = 3
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -659,10 +882,24 @@ int cellular_hal_monitor_device_registration(cellular_device_registration_status
 /**
 * @description - This callback sends to upper layer when after successfully create/modify/select
 *
-* @param profile_id - The pointer which contains the profile ID.
-* @param PDPType - The enum which is filled with the PDP Type.
-* @param device_profile_status - The enum which receives device profile status response from driver.
-* 
+* @param[in] profile_id variable is a character pointer which contains the profile ID. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+* @param[in] PDPType variable is from the enumerated datatype CellularPDPType_t.
+* <pre>
+*              Possible values of PDPType:
+*              CELLULAR_PDP_TYPE_IPV4         = 0,
+*              CELLULAR_PDP_TYPE_PPP          = 1,
+*              CELLULAR_PDP_TYPE_IPV6         = 2,
+*              CELLULAR_PDP_TYPE_IPV4_OR_IPV6 = 3
+* </pre>
+* @param[in] device_profile_status variable is from the enumerated datatype CellularDeviceProfileSelectionStatus_t.
+* <pre>
+*              Possible values of device_profile_status:
+*              DEVICE_PROFILE_STATUS_NOT_READY = 1,
+*              DEVICE_PROFILE_STATUS_CONFIGURING = 2,
+*              DEVICE_PROFILE_STATUS_READY = 3,
+*              DEVICE_PROFILE_STATUS_DELETED = 4
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -672,11 +909,55 @@ typedef int (*cellular_device_profile_status_api_callback)( char *profile_id, Ce
 
 /* cellular_hal_profile_create function */
 /**
-* @description - This API inform lower layer to create profile based on valid pstProfileInput. If NULL then select default profile. 
+* @description - This API inform lower layer to create profile based on valid pstProfileInput. If NULL then select default profile.
 *
-* @param[in] pstProfileInput - Profile structure needs to pass when creating a profile
-* @param[in] device_profile_status_cb - The function pointer which receives device profile create status response from driver.
-*                                              
+* @param[in] pstProfileInput is a Profile structure needs to pass when creating a profile
+* <pre>
+*              ProfileID variable is a integer datatype. The possible range of acceptable values is 0 to (2^31)-1.
+*              ProfileType variable is from the enumerated datatype CellularProfileType_t
+*                  Possible values of ProfileType:
+*                  CELLULAR_PROFILE_TYPE_3GPP    = 0,
+*                  CELLULAR_PROFILE_TYPE_3GPP2   = 1
+*              PDPContextNumber variable is a integer datatype. The possible range of acceptable values is 0 to (2^31)-1.
+*              PDPType variable is from the enumerated datatype CellularPDPType_t
+*                  CELLULAR_PDP_TYPE_IPV4         = 0,
+*                  CELLULAR_PDP_TYPE_PPP          = 1,
+*                  CELLULAR_PDP_TYPE_IPV6         = 2,
+*                  CELLULAR_PDP_TYPE_IPV4_OR_IPV6 = 3
+*              PDPAuthentication variable is from the enumerated datatype CellularPDPAuthentication_t
+*                  CELLULAR_PDP_AUTHENTICATION_NONE    = 0,
+*                  CELLULAR_PDP_AUTHENTICATION_PAP     = 1,
+*                  CELLULAR_PDP_AUTHENTICATION_CHAP    = 2,
+*              PDPNetworkConfig variable is from the enumerated datatype CellularPDPNetworkConfig_t
+*                  CELLULAR_PDP_NETWORK_CONFIG_NAS = 1,
+*                  CELLULAR_PDP_NETWORK_CONFIG_DHCP = 2
+*              ProfileName variable is a character array. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+*              APN variable is a character array. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+*              Username variable is a character array. The buffer size should be atleast 256 bytes long. It is a vendor specific value.
+*              Password variable is a character array. The buffer size should be atleast 256 bytes long. It is a vendor specific value.
+*              Proxy variable is a character array. The buffer size should be atleast 45 bytes long. It is a vendor specific value.
+*              ProxyPort variable is a Unsigned integer datatype. The possible range of acceptable values is 0 to 65535. It is a vendor specific value.
+*              bIsNoRoaming variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+*              bIsAPNDisabled variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+*              bIsThisDefaultProfile variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+* <pre>
+* @param[in] device_profile_status_cb is a function pointer which receives device profile create status response from driver.
+* <pre>
+*                  profile_id variable is a character pointer which contains the profile ID. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+*                  PDPType variable is from the enumerated datatype CellularPDPType_t.
+*                      Possible values of PDPType:
+*                      CELLULAR_PDP_TYPE_IPV4         = 0,
+*                      CELLULAR_PDP_TYPE_PPP          = 1,
+*                      CELLULAR_PDP_TYPE_IPV6         = 2,
+*                      CELLULAR_PDP_TYPE_IPV4_OR_IPV6 = 3
+*                  device_profile_status variable is from the enumerated datatype CellularDeviceProfileSelectionStatus_t.
+*                      Possible values of device_profile_status:
+*                      DEVICE_PROFILE_STATUS_NOT_READY = 1,
+*                      DEVICE_PROFILE_STATUS_CONFIGURING = 2,
+*                      DEVICE_PROFILE_STATUS_READY = 3,
+*                      DEVICE_PROFILE_STATUS_DELETED = 4
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -688,9 +969,53 @@ int cellular_hal_profile_create(CellularProfileStruct *pstProfileInput, cellular
 /**
 * @description - This API inform lower layer to delete profile based on valid pstProfileInput.
 *
-* @param[in] pstProfileInput - Profile structure needs to pass when deleting a profile
+* @param[in] pstProfileInput is a Profile structure needs to pass when deleting a profile
+* <pre>
+*              ProfileID variable is a integer datatype. The possible range of acceptable values is 0 to (2^31)-1.
+*              ProfileType variable is from the enumerated datatype CellularProfileType_t
+*                  Possible values of ProfileType:
+*                  CELLULAR_PROFILE_TYPE_3GPP    = 0,
+*                  CELLULAR_PROFILE_TYPE_3GPP2   = 1
+*              PDPContextNumber variable is a integer datatype. The possible range of acceptable values is 0 to (2^31)-1.
+*              PDPType variable is from the enumerated datatype CellularPDPType_t
+*                  CELLULAR_PDP_TYPE_IPV4         = 0,
+*                  CELLULAR_PDP_TYPE_PPP          = 1,
+*                  CELLULAR_PDP_TYPE_IPV6         = 2,
+*                  CELLULAR_PDP_TYPE_IPV4_OR_IPV6 = 3
+*              PDPAuthentication variable is from the enumerated datatype CellularPDPAuthentication_t
+*                  CELLULAR_PDP_AUTHENTICATION_NONE    = 0,
+*                  CELLULAR_PDP_AUTHENTICATION_PAP     = 1,
+*                  CELLULAR_PDP_AUTHENTICATION_CHAP    = 2,
+*              PDPNetworkConfig variable is from the enumerated datatype CellularPDPNetworkConfig_t
+*                  CELLULAR_PDP_NETWORK_CONFIG_NAS = 1,
+*                  CELLULAR_PDP_NETWORK_CONFIG_DHCP = 2
+*              ProfileName variable is a character array. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+*              APN variable is a character array. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+*              Username variable is a character array. The buffer size should be atleast 256 bytes long. It is a vendor specific value.
+*              Password variable is a character array. The buffer size should be atleast 256 bytes long. It is a vendor specific value.
+*              Proxy variable is a character array. The buffer size should be atleast 45 bytes long. It is a vendor specific value.
+*              ProxyPort variable is a Unsigned integer datatype. The possible range of acceptable values is 0 to 65535. It is a vendor specific value.
+*              bIsNoRoaming variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+*              bIsAPNDisabled variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+*              bIsThisDefaultProfile variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+* <pre>
 * @param[in] device_profile_status_cb - The function pointer which receives device profile delete status response from driver.
-*                                              
+* <pre>
+*                  profile_id variable is a character pointer which contains the profile ID. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+*                  PDPType variable is from the enumerated datatype CellularPDPType_t.
+*                      Possible values of PDPType:
+*                      CELLULAR_PDP_TYPE_IPV4         = 0,
+*                      CELLULAR_PDP_TYPE_PPP          = 1,
+*                      CELLULAR_PDP_TYPE_IPV6         = 2,
+*                      CELLULAR_PDP_TYPE_IPV4_OR_IPV6 = 3
+*                  device_profile_status variable is from the enumerated datatype CellularDeviceProfileSelectionStatus_t.
+*                      Possible values of device_profile_status:
+*                      DEVICE_PROFILE_STATUS_NOT_READY = 1,
+*                      DEVICE_PROFILE_STATUS_CONFIGURING = 2,
+*                      DEVICE_PROFILE_STATUS_READY = 3,
+*                      DEVICE_PROFILE_STATUS_DELETED = 4
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -700,11 +1025,55 @@ int cellular_hal_profile_delete(CellularProfileStruct *pstProfileInput, cellular
 
 /* cellular_hal_profile_modify function */
 /**
-* @description - This API inform lower layer to modify profile based on valid pstProfileInput. If NULL then return error. 
+* @description - This API inform lower layer to modify profile based on valid pstProfileInput. If NULL then return error.
 *
-* @param[in] pstProfileInput - Profile structure needs to pass when modifying a profile
+* @param[in] pstProfileInput is a Profile structure needs to pass when modifying a profile
+* <pre>
+*              ProfileID variable is a integer datatype. The possible range of acceptable values is 0 to (2^31)-1.
+*              ProfileType variable is from the enumerated datatype CellularProfileType_t
+*                  Possible values of ProfileType:
+*                  CELLULAR_PROFILE_TYPE_3GPP    = 0,
+*                  CELLULAR_PROFILE_TYPE_3GPP2   = 1
+*              PDPContextNumber variable is a integer datatype. The possible range of acceptable values is 0 to (2^31)-1.
+*              PDPType variable is from the enumerated datatype CellularPDPType_t
+*                  CELLULAR_PDP_TYPE_IPV4         = 0,
+*                  CELLULAR_PDP_TYPE_PPP          = 1,
+*                  CELLULAR_PDP_TYPE_IPV6         = 2,
+*                  CELLULAR_PDP_TYPE_IPV4_OR_IPV6 = 3
+*              PDPAuthentication variable is from the enumerated datatype CellularPDPAuthentication_t
+*                  CELLULAR_PDP_AUTHENTICATION_NONE    = 0,
+*                  CELLULAR_PDP_AUTHENTICATION_PAP     = 1,
+*                  CELLULAR_PDP_AUTHENTICATION_CHAP    = 2,
+*              PDPNetworkConfig variable is from the enumerated datatype CellularPDPNetworkConfig_t
+*                  CELLULAR_PDP_NETWORK_CONFIG_NAS = 1,
+*                  CELLULAR_PDP_NETWORK_CONFIG_DHCP = 2
+*              ProfileName variable is a character array. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+*              APN variable is a character array. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+*              Username variable is a character array. The buffer size should be atleast 256 bytes long. It is a vendor specific value.
+*              Password variable is a character array. The buffer size should be atleast 256 bytes long. It is a vendor specific value.
+*              Proxy variable is a character array. The buffer size should be atleast 45 bytes long. It is a vendor specific value.
+*              ProxyPort variable is a Unsigned integer datatype. The possible range of acceptable values is 0 to 65535. It is a vendor specific value.
+*              bIsNoRoaming variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+*              bIsAPNDisabled variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+*              bIsThisDefaultProfile variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+* <pre>
 * @param[in] device_profile_status_cb - The function pointer which receives device profile modify status response from driver.
-*                                              
+* <pre>
+*                  profile_id variable is a character pointer which contains the profile ID. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+*                  PDPType variable is from the enumerated datatype CellularPDPType_t.
+*                      Possible values of PDPType:
+*                      CELLULAR_PDP_TYPE_IPV4         = 0,
+*                      CELLULAR_PDP_TYPE_PPP          = 1,
+*                      CELLULAR_PDP_TYPE_IPV6         = 2,
+*                      CELLULAR_PDP_TYPE_IPV4_OR_IPV6 = 3
+*                  device_profile_status variable is from the enumerated datatype CellularDeviceProfileSelectionStatus_t.
+*                      Possible values of device_profile_status:
+*                      DEVICE_PROFILE_STATUS_NOT_READY = 1,
+*                      DEVICE_PROFILE_STATUS_CONFIGURING = 2,
+*                      DEVICE_PROFILE_STATUS_READY = 3,
+*                      DEVICE_PROFILE_STATUS_DELETED = 4
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -718,8 +1087,38 @@ int cellular_hal_profile_modify(CellularProfileStruct *pstProfileInput, cellular
 *
 * @param[in] None
 * @param[out] ppstProfileOutput - List of profiles needs to be return
-* @param[out] profile_count - Total profile count needs to be return
-*                                              
+* <pre>
+*              ProfileID variable is a integer datatype. The possible range of acceptable values is 0 to (2^31)-1.
+*              ProfileType variable is from the enumerated datatype CellularProfileType_t
+*                  Possible values of ProfileType:
+*                  CELLULAR_PROFILE_TYPE_3GPP    = 0,
+*                  CELLULAR_PROFILE_TYPE_3GPP2   = 1
+*              PDPContextNumber variable is a integer datatype. The possible range of acceptable values is 0 to (2^31)-1.
+*              PDPType variable is from the enumerated datatype CellularPDPType_t
+*                  CELLULAR_PDP_TYPE_IPV4         = 0,
+*                  CELLULAR_PDP_TYPE_PPP          = 1,
+*                  CELLULAR_PDP_TYPE_IPV6         = 2,
+*                  CELLULAR_PDP_TYPE_IPV4_OR_IPV6 = 3
+*              PDPAuthentication variable is from the enumerated datatype CellularPDPAuthentication_t
+*                  CELLULAR_PDP_AUTHENTICATION_NONE    = 0,
+*                  CELLULAR_PDP_AUTHENTICATION_PAP     = 1,
+*                  CELLULAR_PDP_AUTHENTICATION_CHAP    = 2,
+*              PDPNetworkConfig variable is from the enumerated datatype CellularPDPNetworkConfig_t
+*                  CELLULAR_PDP_NETWORK_CONFIG_NAS = 1,
+*                  CELLULAR_PDP_NETWORK_CONFIG_DHCP = 2
+*              ProfileName variable is a character array. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+*              APN variable is a character array. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+*              Username variable is a character array. The buffer size should be atleast 256 bytes long. It is a vendor specific value.
+*              Password variable is a character array. The buffer size should be atleast 256 bytes long. It is a vendor specific value.
+*              Proxy variable is a character array. The buffer size should be atleast 45 bytes long. It is a vendor specific value.
+*              ProxyPort variable is a Unsigned integer datatype. The possible range of acceptable values is 0 to 65535. It is a vendor specific value.
+*              bIsNoRoaming variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+*              bIsAPNDisabled variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+*              bIsThisDefaultProfile variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+* <pre>
+* @param[out] profile_count variable is a integer pointer, in that total profile count needs to be return.
+*                           \n The possible range of acceptable values is 0 to (2^31)-1
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -731,10 +1130,24 @@ int cellular_hal_get_profile_list(CellularProfileStruct **ppstProfileOutput, int
 /**
 * @description - This callback sends to upper layer when after getting packet service status after start network
 *
-* @param device_name - The param contains the modem device name.
-* @param ip_type - The enum which receives IP configuration.
-* @param packet_service_status - Packet Service Status - Connected/Disconnected.
-*                     
+* @param[in] device_name variable is a character pointer contains the modem device name.
+*                    \n The buffer size should be atleast 16 bytes long.
+*                    \n It is a vendor specific value.
+* @param[in] ip_type - The enum which receives IP configuration.
+* <pre>
+*            Possible values of ip_type:
+*            CELLULAR_NETWORK_IP_FAMILY_UNKNOWN     = 0
+*            CELLULAR_NETWORK_IP_FAMILY_IPV4        = 1
+*            CELLULAR_NETWORK_IP_FAMILY_IPV6        = 2
+*            CELLULAR_NETWORK_IP_FAMILY_UNSPECIFIED = 3
+* </pre>
+* @param[in] packet_service_status is from the enumerated datatype CellularNetworkPacketStatus_t
+* <pre>
+*            Possible values of packet_service_status:
+*            DEVICE_NETWORK_STATUS_DISCONNECTED = 1,
+*            DEVICE_NETWORK_STATUS_CONNECTED = 2,
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -746,9 +1159,66 @@ typedef int (*cellular_network_packet_service_status_api_callback)( char *device
 /**
 * @description - This callback sends IP information to upper layer when after successfully getting ip configuration from driver
 *
-* @param pstIPStruct
-* @param ip_ready_status - IP Ready Status - Not Ready=1, Ready=2
-*        
+* @param[in] pstIPStruct variable is a structure pointer from CellularIPStruct
+* <pre>
+*            WANIFName variable is a character array. The buffer size should be atleast 16 bytes long. Example: "wwan0"
+*            IPAddress variable is a character array. The buffer size should be atleast 128 bytes long. Example: "192.168.1.10"
+*            IPType variable is from the enumerated datatype CellularNetworkIPType
+*                CELLULAR_NETWORK_IP_FAMILY_UNKNOWN     = 0
+*                CELLULAR_NETWORK_IP_FAMILY_IPV4        = 1
+*                CELLULAR_NETWORK_IP_FAMILY_IPV6        = 2
+*                CELLULAR_NETWORK_IP_FAMILY_UNSPECIFIED = 3
+*            SubnetMask variable is a character array. The buffer size should be atleast 128 bytes long. Example: "255.255.255.0"
+*            DefaultGateWay variable is a character array. The buffer size should be atleast 128 bytes long. Example: "192.168.1.1"
+*            DNSServer1 variable is a character array. The buffer size should be atleast 128 bytes long. Example: "8.8.8.8"
+*            DNSServer2 variable is a character array. The buffer size should be atleast 128 bytes long. Example: "1.1.1.1"
+*            Domains variable is a character array. The buffer size should be atleast 256 bytes. Example: "hsd.pa.crnrstn.comcast.net"
+*            MTUSize variable is a unsigned integer. The possible range of acceptable values is 1280 to 9000. Example: 1500
+* </pre>
+* @param[in] ip_ready_status variable is from the enumerated datatype CellularDeviceIPReadyStatus_t
+* <pre>
+*            Possible values of ip_ready_status:
+*            DEVICE_NETWORK_IP_NOT_READY = 1,
+*            DEVICE_NETWORK_IP_READY = 2,
+* </pre>
+* @param[in] device_network_ip_ready_cb is from cellular_device_network_ip_ready_api_callback function.
+* <pre>
+*            pstIPStruct variable is a structure pointer from CellularIPStruct
+*                WANIFName variable is a character array. The buffer size should be atleast 16 bytes long. Example: "wwan0"
+*                IPAddress variable is a character array. The buffer size should be atleast 128 bytes long. Example: "192.168.1.10"
+*                IPType variable is from the enumerated datatype CellularNetworkIPType
+*                    CELLULAR_NETWORK_IP_FAMILY_UNKNOWN     = 0
+*                    CELLULAR_NETWORK_IP_FAMILY_IPV4        = 1
+*                    CELLULAR_NETWORK_IP_FAMILY_IPV6        = 2
+*                    CELLULAR_NETWORK_IP_FAMILY_UNSPECIFIED = 3
+*                SubnetMask variable is a character array. The buffer size should be atleast 128 bytes long. Example: "255.255.255.0"
+*                DefaultGateWay variable is a character array. The buffer size should be atleast 128 bytes long. Example: "192.168.1.1"
+*                DNSServer1 variable is a character array. The buffer size should be atleast 128 bytes long. Example: "8.8.8.8"
+*                DNSServer2 variable is a character array. The buffer size should be atleast 128 bytes long. Example: "1.1.1.1"
+*                Domains variable is a character array. The buffer size should be atleast 256 bytes. Example: "hsd.pa.crnrstn.comcast.net"
+*                MTUSize variable is a unsigned integer. The possible range of acceptable values is 1280 to 9000.  Example: 1500
+*            ip_ready_status variable is from the enumerated datatype CellularDeviceIPReadyStatus_t
+*                Possible values of ip_ready_status:
+*                DEVICE_NETWORK_IP_NOT_READY = 1,
+*                DEVICE_NETWORK_IP_READY = 2,
+* </pre>
+* @param[in] packet_service_status_cb variable is from cellular_network_packet_service_status_api_callback function.
+* <pre>
+*            device_name variable is a character pointer contains the modem device name.
+*                The buffer size should be atleast 16 bytes long.
+*                It is a vendor specific value.
+*            ip_type - The enum which receives IP configuration.
+*                Possible values of ip_type:
+*                CELLULAR_NETWORK_IP_FAMILY_UNKNOWN     = 0
+*                CELLULAR_NETWORK_IP_FAMILY_IPV4        = 1
+*                CELLULAR_NETWORK_IP_FAMILY_IPV6        = 2
+*                CELLULAR_NETWORK_IP_FAMILY_UNSPECIFIED = 3
+*            packet_service_status is from the enumerated datatype CellularNetworkPacketStatus_t
+*                Possible values of packet_service_status:
+*                DEVICE_NETWORK_STATUS_DISCONNECTED = 1,
+*                DEVICE_NETWORK_STATUS_CONNECTED = 2,
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -756,21 +1226,91 @@ typedef int (*cellular_network_packet_service_status_api_callback)( char *device
 */
 typedef int (*cellular_device_network_ip_ready_api_callback)( CellularIPStruct *pstIPStruct, CellularDeviceIPReadyStatus_t ip_ready_status );
 
-typedef  struct                                     
+typedef  struct
 {
     cellular_device_network_ip_ready_api_callback           device_network_ip_ready_cb;
     cellular_network_packet_service_status_api_callback     packet_service_status_cb;
 
 } CellularNetworkCBStruct;
- 
+
 /* cellular_hal_start_network function */
 /**
-* @description - This API inform lower layer to start network based on IP Type and Passed profile input. If NULL then start based on default profile. 
+* @description - This API inform lower layer to start network based on IP Type and Passed profile input. If NULL then start based on default profile.
 *
-* @param[in] ip_request_type - The enum which receives IP configuration for started network from driver.
+* @param[in] ip_request_type variable is from the enumerated datatype which receives IP configuration for stopped network from driver.
+* <pre>
+*                Possible values of ip_request_type:
+*                CELLULAR_NETWORK_IP_FAMILY_UNKNOWN     = 0
+*                CELLULAR_NETWORK_IP_FAMILY_IPV4        = 1
+*                CELLULAR_NETWORK_IP_FAMILY_IPV6        = 2
+*                CELLULAR_NETWORK_IP_FAMILY_UNSPECIFIED = 3
+* </pre>
 * @param[in] pstProfileInput - Here needs to pass profile to start network. If NULL then it should take it default profile otherwise start based on input
+* <pre>
+*                ProfileID variable is a integer datatype. The possible range of acceptable values is 0 to (2^31)-1.
+*                ProfileType variable is from the enumerated datatype CellularProfileType_t
+*                    Possible values of ProfileType:
+*                    CELLULAR_PROFILE_TYPE_3GPP    = 0,
+*                    CELLULAR_PROFILE_TYPE_3GPP2   = 1
+*                PDPContextNumber variable is a integer datatype. The possible range of acceptable values is 0 to (2^31)-1.
+*                PDPType variable is from the enumerated datatype CellularPDPType_t
+*                    CELLULAR_PDP_TYPE_IPV4         = 0,
+*                    CELLULAR_PDP_TYPE_PPP          = 1,
+*                    CELLULAR_PDP_TYPE_IPV6         = 2,
+*                    CELLULAR_PDP_TYPE_IPV4_OR_IPV6 = 3
+*                PDPAuthentication variable is from the enumerated datatype CellularPDPAuthentication_t
+*                    CELLULAR_PDP_AUTHENTICATION_NONE    = 0,
+*                    CELLULAR_PDP_AUTHENTICATION_PAP     = 1,
+*                    CELLULAR_PDP_AUTHENTICATION_CHAP    = 2,
+*                PDPNetworkConfig variable is from the enumerated datatype CellularPDPNetworkConfig_t
+*                    CELLULAR_PDP_NETWORK_CONFIG_NAS = 1,
+*                    CELLULAR_PDP_NETWORK_CONFIG_DHCP = 2
+*                ProfileName variable is a character array. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+*                APN variable is a character array. The buffer size should be atleast 64 bytes long. It is a vendor specific value.
+*                Username variable is a character array. The buffer size should be atleast 256 bytes long. It is a vendor specific value.
+*                Password variable is a character array. The buffer size should be atleast 256 bytes long. It is a vendor specific value.
+*                Proxy variable is a character array. The buffer size should be atleast 45 bytes long. It is a vendor specific value.
+*                ProxyPort variable is a Unsigned integer datatype. The possible range of acceptable values is 0 to 65535. It is a vendor specific value.
+*                bIsNoRoaming variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+*                bIsAPNDisabled variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+*                bIsThisDefaultProfile variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
+* <pre>
 * @param[in] pstCBStruct - Here needs to fill CB function pointer for packet and ip status
-*                                              
+* <pre>
+*        device_network_ip_ready_cb is from cellular_device_network_ip_ready_api_callback function.
+*            pstIPStruct variable is a structure pointer from CellularIPStruct
+*                WANIFName variable is a character array. The buffer size should be atleast 16 bytes long. Example: "wwan0"
+*                IPAddress variable is a character array. The buffer size should be atleast 128 bytes long. Example: "192.168.1.10"
+*                IPType variable is from the enumerated datatype CellularNetworkIPType
+*                    CELLULAR_NETWORK_IP_FAMILY_UNKNOWN     = 0
+*                    CELLULAR_NETWORK_IP_FAMILY_IPV4        = 1
+*                    CELLULAR_NETWORK_IP_FAMILY_IPV6        = 2
+*                    CELLULAR_NETWORK_IP_FAMILY_UNSPECIFIED = 3
+*                SubnetMask variable is a character array. The buffer size should be atleast 128 bytes long. Example: "255.255.255.0"
+*                DefaultGateWay variable is a character array. The buffer size should be atleast 128 bytes long. Example: "192.168.1.1"
+*                DNSServer1 variable is a character array. The buffer size should be atleast 128 bytes long. Example: "8.8.8.8"
+*                DNSServer2 variable is a character array. The buffer size should be atleast 128 bytes long. Example: "1.1.1.1"
+*                Domains variable is a character array. The buffer size should be atleast 256 bytes. Example: "hsd.pa.crnrstn.comcast.net"
+*                MTUSize variable is a unsigned integer. The possible range of acceptable values is 1280 to 9000. Example: 1500
+*            ip_ready_status variable is from the enumerated datatype CellularDeviceIPReadyStatus_t
+*                Possible values of ip_ready_status:
+*                DEVICE_NETWORK_IP_NOT_READY = 1,
+*                DEVICE_NETWORK_IP_READY = 2,
+*        packet_service_status_cb variable is from cellular_network_packet_service_status_api_callback function.
+*            device_name variable is a character pointer contains the modem device name.
+*                The buffer size should be atleast 16 bytes long.
+*                It is a vendor specific value.
+*            ip_type - The enum which receives IP configuration.
+*                Possible values of ip_type:
+*                CELLULAR_NETWORK_IP_FAMILY_UNKNOWN     = 0
+*                CELLULAR_NETWORK_IP_FAMILY_IPV4        = 1
+*                CELLULAR_NETWORK_IP_FAMILY_IPV6        = 2
+*                CELLULAR_NETWORK_IP_FAMILY_UNSPECIFIED = 3
+*            packet_service_status is from the enumerated datatype CellularNetworkPacketStatus_t
+*                Possible values of packet_service_status:
+*                DEVICE_NETWORK_STATUS_DISCONNECTED = 1,
+*                DEVICE_NETWORK_STATUS_CONNECTED = 2,
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -782,8 +1322,15 @@ int cellular_hal_start_network( CellularNetworkIPType_t ip_request_type, Cellula
 /**
 * @description - This API inform lower layer to stop network based on valid ip request type.
 *
-* @param[in] ip_request_type - The enum which receives IP configuration for stopped network from driver.
-*                                              
+* @param[in] iprequest_type variable is from the enumerated datatype which receives IP configuration for stopped network from driver.
+* <pre>
+*                Possible values of ip_request_type:
+*                CELLULAR_NETWORK_IP_FAMILY_UNKNOWN     = 0
+*                CELLULAR_NETWORK_IP_FAMILY_IPV4        = 1
+*                CELLULAR_NETWORK_IP_FAMILY_IPV6        = 2
+*                CELLULAR_NETWORK_IP_FAMILY_UNSPECIFIED = 3
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -794,8 +1341,21 @@ int cellular_hal_stop_network(CellularNetworkIPType_t ip_request_type);
 /* cellular_hal_get_signal_info function */
 /**
 * @description - This API get current signal information from Modem
-*            
-* @param[in] signal_info - Needs to parse CellularSignalInfoStruct structure to get signal information.
+*
+* @param[out] signal_info variable is a pointer, needs to parse CellularSignalInfoStruct structure to get signal information.
+* <pre>
+*            The structure members are defined below:
+*            RSSI    - It is a integer value that indicates the strength of a signal. The value ranges from -30 to -90.
+*                      Example: -30dBm.
+*            RSRQ    - It is a integer value that represents the quality of a received signal. The reporting range of RSRQ is defined from -3 to -19.5dB.
+*                      Example: -5dB
+*            RSRP    - It is a integer value that represents the average received power of a single RS resource element. The value ranges from -140 dBm to -44 dBm.
+*                      Example: -50dBm
+*            SNR     - It is a integer value that represents the Signal-to-noise ratio. The value ranges from -20 dB to 30 dB.
+*                      Example: 20dB.
+*            TXPower - The optical TX power is the signal level leaving from that device, which should be within the transmitter power range.
+*                      The possible range of acceptable values is 0 to 30dBm. Example: 2.8dBm.
+* </pre>
 *
 * @return The status of the operation
 * @retval RETURN_OK if successful
@@ -807,9 +1367,16 @@ int cellular_hal_get_signal_info(CellularSignalInfoStruct *signal_info);
 /* cellular_hal_set_modem_operating_configuration function */
 /**
 * @description - This API inform lower layer to configure modem operating mode.
-*              
-* @param[in] modem_operating_config - Needs to pass CellularModemOperatingConfiguration_t to configure modem state.
-*                               
+* @param[in] modem_operating_config variable is from the enumerated datatype needs to pass CellularModemOperatingConfiguration_t to configure modem state.
+* <pre>
+*                Possible values of modem_operating_config:
+*                CELLULAR_MODEM_SET_ONLINE         = 1
+*                CELLULAR_MODEM_SET_OFFLINE        = 2
+*                CELLULAR_MODEM_SET_LOW_POWER_MODE = 3
+*                CELLULAR_MODEM_SET_RESET          = 4
+*                CELLULAR_MODEM_SET_FACTORY_RESET  = 5
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -822,7 +1389,8 @@ int cellular_hal_set_modem_operating_configuration(CellularModemOperatingConfigu
 * @description - Returns Modem Device IMEI information
 *
 * @param[in] None
-* @param[out] imei - Needs to return Modem IMEI value on this input.
+* @param[out] imei variable is a character pointer, needs to return Modem IMEI value on this input.
+*                  \n The buffer size should be atleast 16 bytes long. Example: "010928/00/389023/36".
 *
 * @return The status of the operation
 * @retval RETURN_OK if successful
@@ -836,7 +1404,8 @@ int cellular_hal_get_device_imei ( char *imei );
 * @description - Returns Modem Device IMEI Software Version
 *
 * @param[in] None
-* @param[out] imei_sv - Needs to return Modem IMEI Software Version value on this input.
+* @param[out] imei_sv variable is a character pointer, needs to return Modem IMEI Software Version value on this input.
+*                     \n The buffer size should be atleast 16 bytes long. Example: 36.
 *
 * @return The status of the operation
 * @retval RETURN_OK if successful
@@ -850,7 +1419,8 @@ int cellular_hal_get_device_imei_sv ( char *imei_sv );
 * @description - Returns Modem Device Current ICCID Information
 *
 * @param[in] None
-* @param[out] iccid - Needs to return currently choosed ICCID value on this input.
+* @param[out] iccid variable is a character pointer, needs to return currently choosed ICCID value on this input.
+*                   \n The buffer size should be atleast 21 bytes long. Example: "8901260410032962638F".
 *
 * @return The status of the operation
 * @retval RETURN_OK if successful
@@ -864,7 +1434,8 @@ int cellular_hal_get_modem_current_iccid ( char *iccid );
 * @description - Returns Modem Device Current MSISDN Information
 *
 * @param[in] None
-* @param[out] msisdn - Needs to return currently choosed MSISDN value on this input.
+* @param[out] msisdn variable is a character pointer, needs to return currently choosed MSISDN value on this input.
+*                    \n The buffer size should be atleast 20 bytes long. Example: "9386720110".
 *
 * @return The status of the operation
 * @retval RETURN_OK if successful
@@ -876,8 +1447,19 @@ int cellular_hal_get_modem_current_msisdn ( char *msisdn );
 /* cellular_hal_get_packet_statistics function */
 /**
 * @description - This API get current network packet statistics from modem
-*            
-* @param[in] network_packet_stats - Needs to parse CellularPacketStatsStruct structure to get packet statistics information.
+*
+* @param[out] network_packet_stats variable is a pointer, needs to parse CellularPacketStatsStruct structure to get packet statistics information.
+* <pre>
+*                The structure members are defined below:
+*                BytesSent            - It is a unsigned long integer value that represents the number of bytes sent. The possible range of acceptable values is 0 to (2^32)-1. Example: 4017.
+*                BytesReceived        - It is a unsigned long integer value that represents the number of bytes received. The possible range of acceptable values is 0 to (2^32)-1. Example: 6196.
+*                PacketsSent          - It is a unsigned long integer value that represents the number of packets sent. The possible range of acceptable values is 0 to (2^32)-1. Example: 57.
+*                PacketsReceived      - It is a unsigned long integer value that represents the number of packets received. The possible range of acceptable values is 0 to (2^32)-1. Example: 56.
+*                PacketsSentDrop      - It is a unsigned long integer value that represents the number of packets sent is dropped. The possible range of acceptable values is 0 to (2^32)-1. Example: 0.
+*                PacketsReceivedDrop  - It is a unsigned long integer value that represents the number of packets received is dropped. The possible range of acceptable values is 0 to (2^32)-1. Example: 0.
+*                UpStreamMaxBitRate   - It is a unsigned long integer value that represents the upstream maximum bitrate. The possible range of acceptable values is 0 to (2^32)-1. Example: 50000.
+*                DownStreamMaxBitRate - It is a unsigned long integer value that represents the downstream maximum bitrate. The possible range of acceptable values is 0 to (2^32)-1. Example: 300000.
+* </pre>
 *
 * @return The status of the operation
 * @retval RETURN_OK if successful
@@ -889,8 +1471,18 @@ int cellular_hal_get_packet_statistics( CellularPacketStatsStruct *network_packe
 /* cellular_hal_get_current_modem_interface_status function */
 /**
 * @description - This API get current modem registration status
-*            
-* @param[in] status - Needs to assign modem current registration status.
+*
+* @param[out] status variable is a pointer, needs to assign modem current registration status.
+* <pre>
+*                         Possible values of status:
+*                         IF_UP             = 1
+*                         IF_DOWN           = 2
+*                         IF_UNKNOWN        = 3
+*                         IF_DORMANT        = 4
+*                         IF_NOTPRESENT     = 5
+*                         IF_LOWERLAYERDOWN = 6
+*                         IF_ERROR          = 7
+* </pre>
 *
 * @return The status of the operation
 * @retval RETURN_OK if successful
@@ -902,9 +1494,9 @@ int cellular_hal_get_current_modem_interface_status( CellularInterfaceStatus_t *
 /* cellular_hal_set_modem_network_attach function */
 /**
 * @description - This API to attach modem with network registration
-*          
+*
 * @param None
-* 
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -915,7 +1507,7 @@ int cellular_hal_set_modem_network_attach( void );
 /* cellular_hal_set_modem_network_detach function */
 /**
 * @description - This API to detach modem with network registration
-*           
+*
 * @param None
 *
 * @return The status of the operation
@@ -930,8 +1522,9 @@ int cellular_hal_set_modem_network_detach( void );
 * @description - This API get current firmware version of modem
 *
 * @param[in] None
-* @param[out] firmware_version - This string contains firmware version of modem
-*                                              
+* @param[out] firmware_version variable is a character pointer contains firmware version of modem.
+*                                \n The buffer size should be atleast 128 bytes long. Example: "v2.1.3".
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -941,10 +1534,29 @@ int cellular_hal_get_modem_firmware_version(char *firmware_version);
 
 /* cellular_hal_get_current_plmn_information function */
 /**
-* @description - This API get current plmn information from modem 
+* @description - This API get current plmn information from modem
 *
-* @param[in] plmn_info - The strcture receives function pointers for current plmn network information response from modem.
-*                                              
+* @param[in] plmn_info is a structure receives function pointers for current plmn network information response from modem.
+* <pre>
+*              The structure members are defined below:
+*                  plmn_name is a character array that represents the plmn network information name. The buffer size should be atleast 32 bytes long. Example: "XFINITY Mobile".
+*                  MCC variable is a unsigned integer value that represents the MCC. MCC is a 3 digit number ranges from 000 to 999. Example: 311.
+*                  MNC variable is a unsigned integer value that represents the MNC. MNC is a 3 digit number ranges from 000 to 999. Example: 480.
+*                  registration_status variable is an enumeration type that represents the registration status.
+*                      Possible values of registration_status:
+*                      DEVICE_REGISTERED     = 1
+*                      DEVICE_NOT_REGISTERED = 2
+*                  registered_service variable is an enumeration type that represents the registered service.
+*                      Possible values of registered_service
+*                      CELLULAR_MODEM_REGISTERED_SERVICE_NONE  = 0
+*                      CELLULAR_MODEM_REGISTERED_SERVICE_PS    = 1
+*                      CELLULAR_MODEM_REGISTERED_SERVICE_CS    = 2
+*                      CELLULAR_MODEM_REGISTERED_SERVICE_CS_PS = 3
+*                  roaming_enabled variable is an unsigned character value that defines whether the roaming is enabled or not. The possible range of acceptable values is 0 to (2^8)-1. Example: {"true", "false"}.
+*                  area_code variable is a unsigned integer value that defines the area code. The possible range of acceptable values is 0 to (2^31)-1. Example: 8187.
+*                  cell_id variable is a unsigned long integer value that defines the cell id. The possible range of acceptable values is 0 to (2^32)-1. Example: 262184749.
+* </pre>
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -954,12 +1566,19 @@ int cellular_hal_get_current_plmn_information(CellularCurrentPlmnInfoStruct *plm
 
 /* cellular_hal_get_available_networks_information function */
 /**
-* @description - This API get current active card status information from modem 
+* @description - This API get current active card status information from modem
 *
 * @param[in] None
-* @param[out] CellularNetworkScanResultInfoStruct - The structure filled with available networks information from Modem.
-* @param[out] total_network_count - This variable filled with total no of available networks
-*                                              
+* @param[out] CellularNetworkScanResultInfoStruct is a structure filled with available networks information from Modem.
+* <pre>
+*                   network_name is a character array. The buffer size should be atleast 32 bytes long. Example: "XFINITY Mobile".
+*                   MCC variable is unsigned integer. MCC is a 3 digit number ranges from 000 to 999. Example: "234".
+*                   MNC variable is unsigned integer. MNC is a 3 digit number ranges from 000 to 999. Example: :"321".
+*                   network_allowed_flag variable is unsigned character. The possible values are TRUE / FALSE.
+* </pre>
+* @param[out] total_network_count variable is a unsigned integer pointer filled with total no of available networks.
+*                                   \n The possible range of acceptable values is 0 to 1100000. Example: 5
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -972,7 +1591,10 @@ int cellular_hal_get_available_networks_information(CellularNetworkScanResultInf
 * @description - Returns Modem preferred Radio Technologies
 *
 * @param[in] None
-* @param[out] preferred_rat - Contains preferred technology.
+* @param[out] preferred_rat variable is a character array contains preferred technology.
+*                             \n The buffer size sholud be atleast 128 bytes long.
+*                             \n Possible combination of strings: AUTO, CDMA20001X, EVDO, GSM, UMTS, LTE
+*                             \n Example: "{UMTS,LTE / WCDMA,LTE}".
 *
 * @return The status of the operation
 * @retval RETURN_OK if successful
@@ -985,7 +1607,10 @@ int cellular_hal_get_modem_preferred_radio_technology( char *preferred_rat );
 /**
 * @description - sets Modem preferred Radio Technologies
 *
-* @param[in] preferred_rat - Contains preferred technology.Should be part of  supported RAT otherwise AUTO will be set
+* @param[in] preferred_rat variable is a character array contains preferred technology. Should be part of supported RAT otherwise AUTO will be set.
+*                            \n The buffer size sholud be atleast 128 bytes long.
+*                            \n Possible combination of strings: AUTO, CDMA20001X, EVDO, GSM, UMTS, LTE
+*                            \n Example: "{LTE / AUTO}".
 *
 * @return The status of the operation
 * @retval RETURN_OK if successful
@@ -1000,7 +1625,10 @@ int cellular_hal_set_modem_preferred_radio_technology( char *preferred_rat );
 * @description - Returns Modem current Radio Technologies
 *
 * @param[in] None
-* @param[out] current_rat - Contains current technology used for data.
+* @param[out] current_rat variable is a character pointer contains current technology used for data.
+*                             \n The buffer size sholud be atleast 128 bytes long.
+*                             \n Possible strings: AUTO, CDMA20001X, EVDO, GSM, UMTS, LTE
+*                             \n Example: "LTE".
 *
 * @return The status of the operation
 * @retval RETURN_OK if successful
@@ -1011,10 +1639,13 @@ int cellular_hal_get_modem_current_radio_technology( char *current_rat );
 
 /* cellular_hal_get_modem_supported_radio_technology() function */
 /**
-* @description - Returns Modem supported Radio access Technologies 
+* @description - Returns Modem supported Radio access Technologies
 *
 * @param[in] None
-* @param[out] supported_rat - Contains information about supported RAT. 
+* @param[out] supported_rat variable is a character pointer contains information about supported RAT.
+*                             \n The buffer size sholud be atleast 128 bytes long.
+*                             \n Possible combination of strings: AUTO, CDMA20001X, EVDO, GSM, UMTS, LTE
+*                             \n Example: "UMTS, LTE".
 *
 * @return The status of the operation
 * @retval RETURN_OK if successful
@@ -1029,7 +1660,7 @@ int cellular_hal_get_modem_supported_radio_technology ( char *supported_rat );
 * @description - This API to factory reset the modem
 *
 * @param None
-*   
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
@@ -1042,7 +1673,7 @@ int cellular_hal_modem_factory_reset( void );
 * @description - This API to reset the modem
 *
 * @param None
-*   
+*
 * @return The status of the operation
 * @retval RETURN_OK if successful
 * @retval RETURN_ERR if any error is detected
