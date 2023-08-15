@@ -569,6 +569,13 @@ DeviceManagement_GetParamBoolValue
         return TRUE;
     }
 
+    if( AnscEqualString(ParamName, "RebootDevice", TRUE))
+    {
+        /* always return false when get */
+        *pBool = FALSE;
+        return TRUE;
+    }
+
     return FALSE;
 }
 
@@ -616,11 +623,28 @@ DeviceManagement_SetParamBoolValue
     /* check the parameter name and set the corresponding value */
     if( AnscEqualString(ParamName, "FactoryReset", TRUE))
     {
+	if( bValue == false )
+	{
+		CcspTraceInfo (("false is wrong value\n"));
+		return FALSE;
+	}
         CcspTraceInfo (("Cellular Modem FactoryReset...\n"));
         CellularMgr_FactoryReset();
         return TRUE;
     }
 
+    if( AnscEqualString(ParamName, "RebootDevice", TRUE))
+    {
+        if( bValue == false )
+        {
+                CcspTraceInfo (("false is wrong value\n"));
+                return FALSE;
+        }
+        CcspTraceInfo (("Cellular Modem RebootDevice...\n"));
+        CellularMgr_RebootDevice();
+        return TRUE;
+    }
+    
     /* CcspTraceWarning(("Unsupported parameter '%s'\n", ParamName)); */
     return FALSE;
 }

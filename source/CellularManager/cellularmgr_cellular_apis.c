@@ -931,6 +931,31 @@ void* CellularMgr_FactoryResetThread(void* arg)
     pthread_exit(NULL);
 }
 
+void* CellularMgr_RebootDeviceThread(void* arg)
+{
+    CcspTraceInfo(("Successfully pthread created for Device.Cellular.X_RDK_DeviceManagement.RebootDevice \n"));
+
+    UNREFERENCED_PARAMETER(arg);
+
+    //detach thread from caller stack
+    pthread_detach(pthread_self());
+
+    // cellular_hal_modem_reset HAL Function
+    if ( RETURN_OK == cellular_hal_modem_reset() )
+    {
+        CcspTraceInfo (("%s : Cellular Modem Reboot success\n", __FUNCTION__));
+    }
+    else
+    {
+        CcspTraceError(("%s : returns error returning.\n", __FUNCTION__));
+    }
+
+    CcspTraceInfo(("%s - Exit\n",__FUNCTION__));
+
+    //Cleanup current thread when exit
+    pthread_exit(NULL);
+}
+
 int CellularMgr_ServingSystemInfo( CELLULAR_INTERFACE_INFO  *pstInterfaceInfo, CELLULAR_INTERFACE_CONTEXTPROFILE_INFO *pstContextProfileInfo)
 {
     int registration_status;
@@ -1389,6 +1414,18 @@ void CellularMgr_FactoryReset(void)
     if (syscfg_set_commit(NULL, "cellularmgr_enable", "true") != 0)
     {
         CcspTraceError(("%s : syscfg_set failed\n", __FUNCTION__));
+    }
+
+}
+
+void CellularMgr_RebootDevice(void)
+{
+    pthread_t tid;
+    int ret;
+    ret = pthread_create(&tid, NULL, &CellularMgr_RebootDeviceThread, NULL);
+    if ( ret != 0 )
+    {
+        CcspTraceError(("%s : Failed to create thread due to returns error: %d\n", ret, __FUNCTION__));
     }
 
 }

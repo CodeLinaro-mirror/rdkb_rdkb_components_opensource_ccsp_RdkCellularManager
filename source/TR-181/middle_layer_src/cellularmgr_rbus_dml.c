@@ -562,6 +562,10 @@ static rbusError_t DeviceManagement_GetParamBoolValue_rbus(rbusHandle_t handle, 
     {
         rbusProperty_SetBoolean(property, 0);
     }
+    else if(strcmp(context.name, "RebootDevice") == 0)
+    {
+        rbusProperty_SetBoolean(property, 0);
+    }
     else
     {
         return RBUS_ERROR_INVALID_INPUT;
@@ -589,10 +593,34 @@ rbusError_t DeviceManagement_SetParamBoolValue_rbus(rbusHandle_t handle, rbusPro
         if(verr != RBUS_VALUE_ERROR_SUCCESS)
             return RBUS_ERROR_INVALID_INPUT;
 
+        if(val == false)
+        {
+                CcspTraceError(("%s-%d : false is wrong value\n",__FUNCTION__, __LINE__));
+                return RBUS_ERROR_INVALID_INPUT;
+        }
+
         CcspTraceInfo(("%s-%d : Cellular Modem FactoryReset...\n",__FUNCTION__, __LINE__));
         CellularMgr_FactoryReset();
 
         /*context.userData is this objects data and val is the property's new value*/
+    }
+    else if(strcmp(context.name, "RebootDevice") == 0)
+    {
+        bool val;
+
+        rbusValueError_t verr = rbusProperty_GetBooleanEx(property, &val);
+        if(verr != RBUS_VALUE_ERROR_SUCCESS)
+            return RBUS_ERROR_INVALID_INPUT;
+
+	if(val == false)
+	{
+		CcspTraceError(("%s-%d : false is wrong value\n",__FUNCTION__, __LINE__));
+		return RBUS_ERROR_INVALID_INPUT;
+	}
+
+        CcspTraceInfo(("%s-%d : Cellular Modem Reset/Reboot...\n",__FUNCTION__, __LINE__));
+        CellularMgr_RebootDevice();
+
     }
     else
     {
@@ -3206,6 +3234,7 @@ rbusError_t registerGeneratedDataElements(rbusHandle_t handle)
         {"Device.Cellular.CellularConfig", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_GetParamStringValue_rbus, Cellular_SetParamStringValue_rbus, NULL, NULL, NULL, NULL}},
         {"Device.Cellular.X_RDK_DeviceManagement.Imei", RBUS_ELEMENT_TYPE_PROPERTY, {DeviceManagement_GetParamStringValue_rbus, NULL, NULL, NULL, NULL, NULL}},
         {"Device.Cellular.X_RDK_DeviceManagement.FactoryReset", RBUS_ELEMENT_TYPE_PROPERTY, {DeviceManagement_GetParamBoolValue_rbus, DeviceManagement_SetParamBoolValue_rbus, NULL, NULL, NULL, NULL}},
+	{"Device.Cellular.X_RDK_DeviceManagement.RebootDevice", RBUS_ELEMENT_TYPE_PROPERTY, {DeviceManagement_GetParamBoolValue_rbus, DeviceManagement_SetParamBoolValue_rbus, NULL, NULL, NULL, NULL}},
 
         {"Device.Cellular.X_RDK_Firmware.CurrentImageVersion", RBUS_ELEMENT_TYPE_PROPERTY, {Firmware_GetParamStringValue_rbus, NULL, NULL, NULL, NULL, NULL}},
         {"Device.Cellular.X_RDK_Firmware.FallbackImageVersion", RBUS_ELEMENT_TYPE_PROPERTY, {Firmware_GetParamStringValue_rbus, NULL, NULL, NULL, NULL, NULL}},

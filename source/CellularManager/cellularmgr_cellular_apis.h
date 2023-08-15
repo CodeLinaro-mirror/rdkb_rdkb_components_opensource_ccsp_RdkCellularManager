@@ -461,4 +461,6 @@ int CellularMgr_GetModemCurrentRadioTechnology( char *pCurrentRAT );
 
 void CellularMgr_FactoryReset(void);
 
+void CellularMgr_RebootDevice(void);
+
 #endif //_CELLULARMGR_CELLULAR_APIS_H_
