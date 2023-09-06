@@ -316,8 +316,9 @@ int CellularMgrIPReadyCBForSM( CellularIPStruct *pstIPStruct, CellularDeviceIPRe
            memcpy(&gpstCellularPolicyCtrl->stIPv4Info, pstIPStruct, sizeof(CellularIPStruct));
         }
 
+#ifndef LTE_USB_FEATURE_ENABLED
        v_secure_system("ifconfig wwan0 %s netmask %s mtu %d up", pstIPStruct->IPAddress,pstIPStruct->SubnetMask,pstIPStruct->MTUSize);
-
+#endif
         if(sysevent_fd >= 0)
         {
             sysevent_set(sysevent_fd, sysevent_token,SYSEVENT_CM_WAN_V4_SUBNET, pstIPStruct->SubnetMask, 0);
@@ -344,8 +345,9 @@ int CellularMgrIPReadyCBForSM( CellularIPStruct *pstIPStruct, CellularDeviceIPRe
            memcpy(&gpstCellularPolicyCtrl->stIPv6Info, pstIPStruct, sizeof(CellularIPStruct));
         }
 
+#ifndef LTE_USB_FEATURE_ENABLED
        v_secure_system("ifconfig wwan0 %s mtu %d up", pstIPStruct->IPAddress,pstIPStruct->MTUSize);
-
+#endif
         if(sysevent_fd >= 0)
         {
             sysevent_set(sysevent_fd, sysevent_token,SYSEVENT_CM_WAN_V6_GWADDR, pstIPStruct->DefaultGateWay, 0);
@@ -376,18 +378,22 @@ int CellularMgrIPReadyCBForSM( CellularIPStruct *pstIPStruct, CellularDeviceIPRe
     {
         //Set associated sysevents
         CcspTraceInfo(("%s %d: enabling forwarding on v4\n", __FUNCTION__, __LINE__));
+#ifndef LTE_USB_FEATURE_ENABLED
         system("conntrack -F"); 
         sleep(1);
         system("sysctl -w net.ipv4.conf.brWAN.forwarding=1 ; conntrack -F");
+#endif
         sysevent_set(sysevent_fd, sysevent_token,SYSEVENT_CM_WAN_V4_IPADDR, pstIPStruct->IPAddress, 0);
 
     }
     else
     {
     //Set associated sysevents
+#ifndef LTE_USB_FEATURE_ENABLED
         CcspTraceInfo(("%s %d: enabling forwarding on v6\n", __FUNCTION__, __LINE__));
         sleep(1);
         system("sysctl -w net.ipv6.conf.brWAN.forwarding=1");
+#endif
         sysevent_set(sysevent_fd, sysevent_token,SYSEVENT_CM_WAN_V6_IPADDR, pstIPStruct->IPAddress, 0);
     }
     return RETURN_OK;
@@ -599,7 +605,10 @@ static CellularPolicySmState_t TransitionDeactivated( void )
     stDeviceCtxCB.device_remove_status_cb = CellularMgrDeviceRemovedStatusCBForSM;
     stDeviceCtxCB.device_open_status_cb   = CellularMgrDeviceOpenStatusCBForSM;
 
+#ifndef LTE_USB_FEATURE_ENABLED
     v_secure_system("ip link set dev wwan0 down");
+#endif 
+
     cellular_hal_open_device( &stDeviceCtxCB );
     return CELLULAR_STATE_DEACTIVATED;
 }
@@ -723,7 +732,9 @@ static CellularPolicySmState_t TransitionConnected( void )
 
 static CellularPolicySmState_t TransitionConnectedStopNetwork( void )
 {    
-    CcspTraceInfo(("%s %d: Link status to DOWN for wwan0\n", __FUNCTION__, __LINE__));
+    CcspTraceInfo(("%s %d: Link status to DOWN for %s\n", __FUNCTION__, __LINE__,gpstCellularPolicyCtrl->acWANIfName));
+
+#ifndef LTE_USB_FEATURE_ENABLED
     v_secure_system("ip link set dev wwan0 down");
 
     CcspTraceInfo(("%s %d: Flush both IPv4 & IPv6\n", __FUNCTION__, __LINE__));
@@ -732,6 +743,7 @@ static CellularPolicySmState_t TransitionConnectedStopNetwork( void )
 
     CcspTraceInfo(("%s %d: disabling forwarding\n", __FUNCTION__, __LINE__));
     system("sysctl -w net.ipv4.conf.brWAN.forwarding=0 ;sysctl -w net.ipv6.conf.brWAN.forwarding=0");
+#endif 
 
     CcspTraceInfo(("%s %d: Flush the interface list\n", __FUNCTION__, __LINE__));
     v_secure_system("conntrack -F");
@@ -934,7 +946,6 @@ static CellularPolicySmState_t StateDeactivated( void )
      *  In this state Modem Device present, Modem Offline, Slot not selected, Profile not created, WAN Interface Down.
      *  Transition will happen when Modem is Online   
      */
-
     if( DEVICE_REMOVED == gpstCellularPolicyCtrl->enDeviceDetectionStatus )
     {
         return ( TransitionDown( ) );
@@ -947,8 +958,17 @@ static CellularPolicySmState_t StateDeactivated( void )
          TransitionDeregistered( ) ;
     }
 
-    if ( gpstCellularPolicyCtrl->enDeviceSlotSelectionStatus == DEVICE_SLOT_STATUS_SELECTING)
+    if ( (TRUE == gpstCellularPolicyCtrl->bRDKEnable) && 
+         ((gpstCellularPolicyCtrl->enDeviceSlotSelectionStatus == DEVICE_SLOT_STATUS_SELECTING) ||
+          (gpstCellularPolicyCtrl->enDeviceSlotSelectionStatus == DEVICE_SLOT_STATUS_READY)) )
     {
+        CcspTraceInfo(("%s - Updating Physical Status for '%s' device '%s' interface, Status[%d]\n", __FUNCTION__, gpstCellularPolicyCtrl->acDeviceName, gpstCellularPolicyCtrl->acWANIfName, gpstCellularPolicyCtrl->enDeviceOpenStatus ));
+        if ( CellularMgrUpdatePhyStatus (gpstCellularPolicyCtrl->acWANIfName, gpstCellularPolicyCtrl->enDeviceOpenStatus) != RETURN_OK )
+        {
+            CcspTraceError(("%s - Failed to set Interface Phy status\n", __FUNCTION__));
+            return RETURN_ERROR;
+        }
+        
         //simply move the state to DE-REGISTERED without waiting for slot status. In Deregister state wait for slot & attach
         CcspTraceInfo(("%s %d - State changed to CELLULAR_STATE_DEREGISTERED \n", __FUNCTION__, __LINE__));
         CellularMgrSMSetCurrentState(CELLULAR_STATE_DEREGISTERED);
@@ -1196,7 +1216,7 @@ static ANSC_STATUS CellularMgr_ControllerInit( CellularMgrSMInputStruct    *pstI
         gpstCellularPolicyCtrl->enNetworkIPv6PacketServiceStatus   = DEVICE_NETWORK_STATUS_DISCONNECTED;
         gpstCellularPolicyCtrl->bIPv6NetworkStartInProgress        = FALSE;
         gpstCellularPolicyCtrl->bIPv6WaitingForPacketStatus        = FALSE;
-        snprintf(gpstCellularPolicyCtrl->acWANIfName, sizeof(gpstCellularPolicyCtrl->acWANIfName), "%s", "wwan0");
+        snprintf(gpstCellularPolicyCtrl->acWANIfName, sizeof(gpstCellularPolicyCtrl->acWANIfName), "%s", CELLULAR_DEFAULT_IFNAME);
         memcpy(&gpstCellularPolicyCtrl->stContextProfile, &pstInput->stContextProfile, sizeof(CellularProfileStruct));
         gpstCellularPolicyCtrl->bRDKEnable = pstInput->bModemEnable;
         gpstCellularPolicyCtrl->pCmIfData  = pstInput->pCmIfData;

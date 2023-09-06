@@ -186,6 +186,10 @@ void sig_handler(int sig)
 {
     if ( sig == SIGINT )
     {
+#ifdef LTE_USB_FEATURE_ENABLED
+        /** Needs to do clean up before exit */
+        hal_cellular_stop();
+#endif
         signal(SIGINT, sig_handler); /* reset it to this function */
         CcspTraceInfo(("SIGINT received!\n"));
         exit(0);
@@ -216,6 +220,10 @@ void sig_handler(int sig)
     }
     else
     {
+#ifdef LTE_USB_FEATURE_ENABLED
+        /** Needs to do clean up before exit */
+        hal_cellular_stop();
+#endif
         /* get stack trace first */
         _print_stack_backtrace();
         CcspTraceInfo(("Signal %d received, exiting!\n", sig));
@@ -296,6 +304,12 @@ int main(int argc, char* argv[])
 
 #ifdef INCLUDE_BREAKPAD
     breakpad_ExceptionHandler();
+#ifdef LTE_USB_FEATURE_ENABLED
+    signal(SIGTERM, sig_handler);
+    signal(SIGINT, sig_handler);
+    signal(SIGSEGV, sig_handler);
+    signal(SIGKILL, sig_handler);
+#endif
 #else
     signal(SIGTERM, sig_handler);
     signal(SIGINT, sig_handler);

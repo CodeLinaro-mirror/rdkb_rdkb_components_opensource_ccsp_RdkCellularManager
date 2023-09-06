@@ -66,6 +66,18 @@ AC_ARG_ENABLE([cellularmgrlite],
              [CELLULAR_MGR_LITE_ENABLED=false])
 AM_CONDITIONAL([CELLULAR_MGR_LITE], [test x$CELLULAR_MGR_LITE_ENABLED = xtrue])
 
+AC_ARG_ENABLE([lteusbsupport],
+             AS_HELP_STRING([--enable-lteusbsupport],[enable cellular mgr lte in usb mode (default is no)]),
+             [
+               case "${enableval}" in
+                yes) CELLULAR_MGR_LTE_USB_ENABLED=true ;;
+                no) CELLULAR_MGR_LTE_USB_ENABLED=false ;;
+                 *) AC_MSG_ERROR([bad value ${enableval} for --enable-lteusbsupport ]);;
+               esac
+             ],
+             [CELLULAR_MGR_LTE_USB_ENABLED=false])
+AM_CONDITIONAL([CELLULAR_MGR_LTE_USB], [test x$CELLULAR_MGR_LTE_USB_ENABLED = xtrue])
+
 # Checks for programs.
 AC_PROG_CC
 AC_PROG_CXX

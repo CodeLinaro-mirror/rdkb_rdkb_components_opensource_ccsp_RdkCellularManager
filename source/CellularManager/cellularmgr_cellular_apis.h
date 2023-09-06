@@ -52,6 +52,12 @@
 
 #define CELLULAR_ICCID_MAX_LENGTH                        (21)
 
+#ifdef LTE_USB_FEATURE_ENABLED
+#define CELLULAR_DEFAULT_IFNAME                          "usb0"
+#else
+#define CELLULAR_DEFAULT_IFNAME                          "wwan0"
+#endif 
+
 typedef enum _CELLULAR_RDK_STATUS
 {
    RDK_STATUS_DOWN = 1,

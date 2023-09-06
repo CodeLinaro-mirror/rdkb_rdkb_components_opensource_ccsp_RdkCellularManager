@@ -32,6 +32,7 @@ ExecStop=/bin/sh -c 'echo "`date`: Stopping/Restarting CellularManager" >> ${PRO
 Restart=always
 
 StandardOutput=syslog+console
+StandardError=syslog+console
 
 [Install]
 WantedBy=multi-user.target
