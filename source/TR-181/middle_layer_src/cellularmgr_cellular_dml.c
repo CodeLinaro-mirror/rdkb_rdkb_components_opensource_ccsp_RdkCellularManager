@@ -996,7 +996,7 @@ Cellular_Interface_GetParamUlongValue
 {    
     PCELLULAR_INTERFACE_INFO        pstInterfaceInfo = (PCELLULAR_INTERFACE_INFO)hInsContext;
     PCELLULAR_INTERFACE_SERVING_INFO    pstServingInfo   = &(pstInterfaceInfo->stServingInfo);
-
+    
     /* check the parameter name and return the corresponding value */
     if( AnscEqualString(ParamName, "Status", TRUE))   
     {
@@ -1056,6 +1056,27 @@ Cellular_Interface_GetParamUlongValue
     {
         CellularMgr_GetRadioEnvConditions( pstServingInfo, SIGNAL_NO_SUB_HAL_VALUE );
         *puLong = pstServingInfo->RadioEnvConditions;
+        return TRUE;
+    }
+    
+    if( AnscEqualString(ParamName, "X_RDK_GlobalCellId", TRUE))   
+    {
+        CellularMgr_CellLocationInfo( pstInterfaceInfo, LOC_NO_SUB_HAL_VALUE );
+       *puLong = pstInterfaceInfo->Global_cell_id;
+        return TRUE;
+    }
+    
+        if( AnscEqualString(ParamName, "X_RDK_ServingCellId", TRUE))   
+    {
+        CellularMgr_CellLocationInfo( pstInterfaceInfo, LOC_NO_SUB_HAL_VALUE );      
+        *puLong = pstInterfaceInfo->Serving_cell_id;
+        return TRUE;
+    }
+    
+        if( AnscEqualString(ParamName, "X_RDK_BandInfo", TRUE))   
+    {
+        CellularMgr_CellLocationInfo( pstInterfaceInfo, LOC_NO_SUB_HAL_VALUE );    
+        *puLong = pstInterfaceInfo->BandInfo;
         return TRUE;
     }
 

@@ -906,6 +906,42 @@ int CellularMgr_GetRadioEnvConditions( CELLULAR_INTERFACE_SERVING_INFO *pstServi
     return RETURN_OK;
 }
 
+CELL_LOCATION_SUBINFO CellularMgr_GetCellLocationSubsciptionStatus( void )
+{
+    if( ( gRBUSSubListSt.stCellLocation.GlobalCellIdSubFlag ) ||
+        ( gRBUSSubListSt.stCellLocation.ServingCellIdSubFlag ) ||
+        ( gRBUSSubListSt.stCellLocation.BandInfoSubFlag ) )
+    {
+        return LOC_SUB_CACHE_VALUE;
+    }
+    else
+    {
+        return LOC_NO_SUB_HAL_VALUE;
+    }
+}
+
+int CellularMgr_CellLocationInfo( CELLULAR_INTERFACE_INFO  *pstInterfaceInfo, CELL_LOCATION_SUBINFO loc )
+{
+    static CellLocationInfoStruct cellLocInfo = { 0 };
+
+    if ( loc == LOC_SUB_CACHE_VALUE ){
+        pstInterfaceInfo->Global_cell_id   = cellLocInfo.globalCellId;
+        pstInterfaceInfo->BandInfo         = cellLocInfo.bandInfo;
+        pstInterfaceInfo->Serving_cell_id  = cellLocInfo.servingCellId;
+    }
+    else
+    {
+        if( RETURN_OK == cellular_hal_get_cell_location_info( &cellLocInfo ) )
+        {
+            pstInterfaceInfo->Global_cell_id   = cellLocInfo.globalCellId;
+            pstInterfaceInfo->BandInfo         = cellLocInfo.bandInfo;
+            pstInterfaceInfo->Serving_cell_id  = cellLocInfo.servingCellId;
+        }
+    }
+
+    return RETURN_OK;
+}
+
 void* CellularMgr_FactoryResetThread(void* arg)
 {
     CcspTraceInfo(("Successfully pthread created for Device.Cellular.X_RDK_DeviceManagement.FactoryReset \n"));

@@ -79,6 +79,14 @@ typedef  struct
     int TRXSubFlag;
  
 }CellularMGR_rbusSubListForRadioSignalSt;
+  
+typedef struct   
+{
+    uint GlobalCellIdSubFlag;
+    uint ServingCellIdSubFlag;
+    uint BandInfoSubFlag;
+
+}CellularMgr_rbusSubListForCellLocationSt;
 
 typedef  struct                                      
 {
@@ -87,14 +95,15 @@ typedef  struct
     int LinkAvailableStatusSubFlag;
     
 }CellularMGR_rbusSubListForInterfaceSt;
-
-typedef  struct                                      
+  
+typedef  struct                               
 {
     int X_RDK_EnableSubFlag;
     int X_RDK_StatusSubFlag;
     CellularMGR_rbusSubListForRadioSignalSt stRadioSignal;
-    CellularMGR_rbusSubListForInterfaceSt stInterface;
-    
+    CellularMgr_rbusSubListForCellLocationSt stCellLocation;
+    CellularMGR_rbusSubListForInterfaceSt stInterface;  
+  
 }CellularMGR_rbusSubListSt;
 
 void* CellularMgr_RBUS_Events_Monitor_Thread( void *arg );

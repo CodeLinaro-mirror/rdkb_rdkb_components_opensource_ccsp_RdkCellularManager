@@ -48,6 +48,10 @@ CellularMGR_rbusSubListSt gRBUSSubListSt = {0};
 /* RBUS Subscription Monitor Thread */
 void* CellularMgr_RBUS_Events_Monitor_Thread( void *arg )
 {
+    /*We need to check Cell location subscription status after every 5min.
+      RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL is 10sec. 5min = 300sec. So we maintain a counter to make sure after 5min we check for subscription. */
+    int count_polling = 0;
+  
     //detach thread from caller stack
     pthread_detach(pthread_self());
 
@@ -57,26 +61,47 @@ void* CellularMgr_RBUS_Events_Monitor_Thread( void *arg )
     {
         sleep(RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL);
 
-        /* If there is no subscription then no need to proceed further */
         CELLULAR_RADIO_SIGNAL_SUBINFO signal = CellularMgr_GetRadioSignalSubsciptionStatus( );
-        if ( signal == SIGNAL_NO_SUB_HAL_VALUE )
+        CELL_LOCATION_SUBINFO loc = CellularMgr_GetCellLocationSubsciptionStatus( );
+      
+        //if there is subscription but X_RDK_Status down or deactivated then no need to proceed further
+        if ( (signal == SIGNAL_SUB_CACHE_VALUE) || (loc == LOC_SUB_CACHE_VALUE) )
         {
-            continue;
+            /* Fetching Cellular Current State */
+            CELLULAR_RDK_STATUS  X_RDK_Status = RDK_STATUS_DOWN;
+#ifndef CELLULAR_MGR_LITE
+            X_RDK_Status = CellularMgrSMGetCurrentState( );
+#endif           
+            if( ( X_RDK_Status == RDK_STATUS_DOWN ) ||
+                ( X_RDK_Status == RDK_STATUS_DEACTIVATED ) )
+            {
+                continue;
+            }          
         }
 
-        /* Fetching Cellular Current State */
-        CELLULAR_RDK_STATUS  X_RDK_Status = RDK_STATUS_DOWN;
-#ifndef CELLULAR_MGR_LITE
-        X_RDK_Status = CellularMgrSMGetCurrentState( );
-#endif
-
-        if( ( X_RDK_Status != RDK_STATUS_DOWN ) &&
-            ( X_RDK_Status != RDK_STATUS_DEACTIVATED ) )
+        if ( signal == SIGNAL_SUB_CACHE_VALUE )
         {
             CELLULAR_INTERFACE_SERVING_INFO stCurrentServingInfo  = {0};
 
             //Fetch latest signal information from HAL
             CellularMgr_GetRadioEnvConditions( &stCurrentServingInfo, SIGNAL_NO_SUB_HAL_VALUE );
+        }
+ 
+        if ( (loc == LOC_SUB_CACHE_VALUE) && (count_polling == 30))
+        {
+                CELLULAR_INTERFACE_INFO pstInterfaceInfo = {0};
+          
+                //Fetching latest cell location information from HAL
+                CellularMgr_CellLocationInfo(&pstInterfaceInfo, LOC_NO_SUB_HAL_VALUE);
+        }
+      
+        if(count_polling == 30)
+        {
+            count_polling=0;
+        }
+        else
+        {
+            count_polling++;
         }
     }
 
@@ -405,6 +430,50 @@ rbusError_t CellularMgrDmlPublishEventHandler(rbusHandle_t handle, rbusEventSubA
         }
     }
 
+    else if(strstr(eventName, ".X_RDK_GlobalCellId"))
+    {
+        if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
+        {
+            gRBUSSubListSt.stCellLocation.GlobalCellIdSubFlag++;
+            CcspTraceInfo(("%s-%d : X_RDK_GlobalCellId Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, gRBUSSubListSt.stCellLocation.GlobalCellIdSubFlag,interval));
+        }
+        else
+        {
+            if (gRBUSSubListSt.stCellLocation.GlobalCellIdSubFlag)
+                gRBUSSubListSt.stCellLocation.GlobalCellIdSubFlag--;
+            CcspTraceInfo(("%s-%d : X_RDK_GlobalCellId UnSub(%d) \n", __FUNCTION__, __LINE__, gRBUSSubListSt.stCellLocation.GlobalCellIdSubFlag));
+        }
+    }
+
+    else if(strstr(eventName, ".X_RDK_ServingCellId"))
+    {
+        if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
+        {
+            gRBUSSubListSt.stCellLocation.ServingCellIdSubFlag++;
+            CcspTraceInfo(("%s-%d : X_RDK_ServingCellId Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, gRBUSSubListSt.stCellLocation.ServingCellIdSubFlag,interval));
+        }
+        else
+        {
+            if (gRBUSSubListSt.stCellLocation.ServingCellIdSubFlag)
+                gRBUSSubListSt.stCellLocation.ServingCellIdSubFlag--;
+            CcspTraceInfo(("%s-%d : X_RDK_ServingCellId UnSub(%d) \n", __FUNCTION__, __LINE__, gRBUSSubListSt.stCellLocation.ServingCellIdSubFlag));
+        }
+    }
+
+    else if(strstr(eventName, ".X_RDK_BandInfo"))
+    {
+        if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
+        {
+            gRBUSSubListSt.stCellLocation.BandInfoSubFlag++;
+            CcspTraceInfo(("%s-%d : X_RDK_BandInfo Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, gRBUSSubListSt.stCellLocation.BandInfoSubFlag,interval));
+        }
+        else
+        {
+            if (gRBUSSubListSt.stCellLocation.BandInfoSubFlag)
+                gRBUSSubListSt.stCellLocation.BandInfoSubFlag--;
+            CcspTraceInfo(("%s-%d : X_RDK_BandInfo UnSub(%d) \n", __FUNCTION__, __LINE__, gRBUSSubListSt.stCellLocation.BandInfoSubFlag));
+        }
+    }
     return RBUS_ERROR_SUCCESS;
 }
 

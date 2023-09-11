@@ -725,7 +725,7 @@ static rbusError_t Cellular_Interface_GetParamUlongValue_rbus(rbusHandle_t handl
     }
 
     PCELLULAR_INTERFACE_SERVING_INFO    pstServingInfo = &(pstInterfaceInfo->stServingInfo);
-
+  
     if(strcmp(context.name, "LastChange") == 0)
     {
         rbusProperty_SetUInt32(property, pstInterfaceInfo->LastChange);
@@ -745,6 +745,24 @@ static rbusError_t Cellular_Interface_GetParamUlongValue_rbus(rbusHandle_t handl
     else if(strcmp(context.name, "X_RDK_RFCN") == 0)
     {
         rbusProperty_SetUInt32(property, pstServingInfo->Rfcn);
+    }
+    else if(strcmp(context.name, "X_RDK_GlobalCellId") == 0)
+    {
+        CELL_LOCATION_SUBINFO loc = CellularMgr_GetCellLocationSubsciptionStatus( );
+        CellularMgr_CellLocationInfo(pstInterfaceInfo,loc);
+        rbusProperty_SetUInt32(property, pstInterfaceInfo->Global_cell_id);
+    }
+    else if(strcmp(context.name, "X_RDK_ServingCellId") == 0)
+    {
+        CELL_LOCATION_SUBINFO loc = CellularMgr_GetCellLocationSubsciptionStatus( );
+        CellularMgr_CellLocationInfo(pstInterfaceInfo,loc);
+        rbusProperty_SetUInt32(property, pstInterfaceInfo->Serving_cell_id);
+    }
+    else if(strcmp(context.name, "X_RDK_BandInfo") == 0)
+    {
+        CELL_LOCATION_SUBINFO loc = CellularMgr_GetCellLocationSubsciptionStatus( );
+        CellularMgr_CellLocationInfo(pstInterfaceInfo,loc);
+        rbusProperty_SetUInt32(property, pstInterfaceInfo->BandInfo);
     }
     else
     {
@@ -3279,6 +3297,9 @@ rbusError_t registerGeneratedDataElements(rbusHandle_t handle)
         {"Device.Cellular.Interface.{i}.X_RDK_SNR", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_Interface_GetParamIntValue_rbus, NULL, NULL, NULL, CellularMgrDmlPublishEventHandler, NULL}},
         {"Device.Cellular.Interface.{i}.RSRP", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_Interface_GetParamIntValue_rbus, NULL, NULL, NULL, CellularMgrDmlPublishEventHandler, NULL}},
         {"Device.Cellular.Interface.{i}.RSRQ", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_Interface_GetParamIntValue_rbus, NULL, NULL, NULL, CellularMgrDmlPublishEventHandler, NULL}},
+        {"Device.Cellular.Interface.{i}.X_RDK_GlobalCellId", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_Interface_GetParamUlongValue_rbus, NULL, NULL, NULL, CellularMgrDmlPublishEventHandler, NULL}},
+        {"Device.Cellular.Interface.{i}.X_RDK_ServingCellId", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_Interface_GetParamUlongValue_rbus, NULL, NULL, NULL, CellularMgrDmlPublishEventHandler, NULL}},
+        {"Device.Cellular.Interface.{i}.X_RDK_BandInfo", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_Interface_GetParamUlongValue_rbus, NULL, NULL, NULL, CellularMgrDmlPublishEventHandler, NULL}},
         {"Device.Cellular.Interface.{i}.X_RDK_TRX", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_Interface_GetParamIntValue_rbus, NULL, NULL, NULL, CellularMgrDmlPublishEventHandler, NULL}},
         {"Device.Cellular.Interface.{i}.X_RDK_RadioEnvConditions", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_Interface_GetParamStringValue_rbus, NULL, NULL, NULL, CellularMgrDmlPublishEventHandler, NULL}},
 

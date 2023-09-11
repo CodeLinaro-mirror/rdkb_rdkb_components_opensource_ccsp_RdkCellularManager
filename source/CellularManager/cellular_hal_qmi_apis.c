@@ -70,6 +70,7 @@ typedef enum {
     MODEM_OPEN_STATE_NAS_OPEN,
     MODEM_OPEN_STATE_NAS_REGISTER_SIGNAL_INDICATIONS,
     MODEM_OPEN_STATE_NAS_NETWORK_SCAN_INIT,
+    MODEM_OPEN_STATE_NAS_CELL_LOCATION_INFO,
     MODEM_OPEN_STATE_NOTIFY,
     MODEM_OPEN_STATE_END
 } ModemOpenState_t;
@@ -268,6 +269,9 @@ typedef struct
     CellularCurrentPlmnInfoStruct   stPlmnInfo;
     gchar                           operator_name[CELLULAR_QMI_OPERATOR_LENGTH];
     gchar                           preferredRAT[128];
+    guint32                         globalCellId;
+    guint                           bandInfo;
+    guint16                         servingCellId;
 
 } ContextNASInfo;
 
@@ -395,6 +399,57 @@ typedef struct
     void*                           vpPrivateData;                       
 } ContextNWPacketStats;
 
+typedef struct 
+{
+    guint16      min;
+    guint16      max;
+} EarfcnRange;
+
+static const EarfcnRange earfcn_ranges[] = {
+    {     0,  599    },
+    {   600,  1199   },
+    {  1200,  1949   },
+    {  1950,  2399   },
+    {  2400,  2649   },
+    {  2650,  2749   },
+    {  2750,  3449   },
+    {  3450,  3799   },
+    {  3800,  4149   },
+    {  4150,  4749   },
+    {  4750,  4999   },
+    {  5000,  5179   },
+    {  5180,  5279   },
+    {  5280,  5379   },
+    {  5730,  5849   },
+    {  5850,  5999   },
+    {  6000,  6149   },
+    {  6150,  6449   },
+    {  6450,  6599   },
+    {  6600,  7399   },
+    {  7500,  7699   },
+    {  7700,  8039   },
+    {  8040,  8689   },
+    {  8690,  9039   },
+    {  9040,  9209   },
+    {  9210,  9659   },
+    {  9660,  9769   },
+    {  9770,  9869   },
+    {  9870,  9919   },
+    {  9920, 10359   },
+    { 36000, 36199   },
+    { 36200, 36349   },
+    { 36350, 36949   },
+    { 36950, 37549   },
+    { 37550, 37749   },
+    { 37750, 38249   },
+    { 38250, 38649   },
+    { 38650, 39649   },
+    { 39650, 41589   },
+    { 41590, 43589   },
+    { 43590, 45589   },
+    { 45590, 46589   },
+};
+
 /* Global Definition */
 static QMIContextStructPrivate     *gpstQMIContext = NULL;
 static GMainLoop                   *gLoop          = NULL;
@@ -426,6 +481,19 @@ static void cellular_hal_qmi_get_profile_list_cb (QmiClientWds *wdsClient,
 /**********************************************************************
                 FUNCTION DEFINITION
 **********************************************************************/
+
+//Retrieve Eutra band info
+guint eutra_band_info(guint16 earfcn)
+{
+    guint i;
+
+    for (i = 0; i < G_N_ELEMENTS (earfcn_ranges); i++) {
+        if (earfcn <= earfcn_ranges[i].max && earfcn >= earfcn_ranges[i].min){
+            return i+1;
+        }
+    }
+    return 0;
+}
 
 static void* CellularHAL_QMI_GLoop_Thread( void *arg )
 {
@@ -1043,6 +1111,83 @@ int cellular_hal_qmi_get_network_signal_information(CellularSignalInfoStruct *si
     }
 }
 
+static void cellular_qmi_get_cell_location_info(QmiClientNas *nasClient,
+                                                GAsyncResult *result,
+                                                gpointer user_data )
+{
+    QmiMessageNasGetCellLocationInfoOutput *output;
+    GError *error = NULL;
+    guint16 absolute_rf_channel_number;
+    guint32 global_cell_id;
+    guint16 serving_cell_id;  
+    guint bandInfo;
+
+    GTask        *task  = (GTask *)user_data; 
+    QMIContextStructPrivate    *pstQMIContext   = NULL;
+    ContextDeviceOpen          *pDeviceOpenCtx  = NULL;
+    ContextNASInfo             *nasCtx = NULL;
+
+    pDeviceOpenCtx  = g_task_get_task_data (task);
+    pstQMIContext   = (QMIContextStructPrivate*)pDeviceOpenCtx->vpPrivateData;
+    nasCtx          = &(pstQMIContext->nasCtx);
+ 
+    output = qmi_client_nas_get_cell_location_info_finish (nasClient, result, &error);
+    if (!output)
+    { 
+        CELLULAR_HAL_DBG_PRINT("%s cell location info get functionality failed: %s\n",__FUNCTION__,error->message);
+        g_error_free (error);
+        goto NEXTSTEP;
+    }
+
+    if (!qmi_message_nas_get_cell_location_info_output_get_result (output, &error)) 
+    {
+        CELLULAR_HAL_DBG_PRINT("%s failed to get cell location info: %s\n",__FUNCTION__,error->message);
+        g_error_free (error);
+        qmi_message_nas_get_cell_location_info_output_unref (output);
+        goto NEXTSTEP;
+    }
+
+    if (!qmi_message_nas_get_cell_location_info_output_get_intrafrequency_lte_info_v2
+            (output,
+            NULL,
+            NULL,
+            NULL,
+            &global_cell_id,
+            &absolute_rf_channel_number,
+            &serving_cell_id,
+            NULL,
+            NULL,
+            NULL,
+            NULL,
+            NULL, 
+            &error)) 
+    {
+        CELLULAR_HAL_DBG_PRINT("%s Failed to get intrafrequency LTE info:\n",__FUNCTION__);
+        g_error_free (error);
+        qmi_message_nas_get_cell_location_info_output_unref (output);
+        goto NEXTSTEP;
+    }
+
+    bandInfo = eutra_band_info(absolute_rf_channel_number);
+    CELLULAR_HAL_DBG_PRINT("Intrafrequency LTE Info\n"
+                           "\tGlobal Cell ID: '%" G_GUINT32_FORMAT"'\n"
+                           "\tEUTRA band: %u \n"
+                           "\tServing Cell ID: '%" G_GUINT16_FORMAT"'\n",
+                            global_cell_id,
+                            bandInfo,
+                            serving_cell_id);
+
+    nasCtx->globalCellId  = global_cell_id;
+    nasCtx->bandInfo      = bandInfo;
+    nasCtx->servingCellId = serving_cell_id;  
+
+    qmi_message_nas_get_cell_location_info_output_unref (output);
+
+NEXTSTEP:
+    pDeviceOpenCtx->uiCurrentStep++;
+    cellular_hal_qmi_device_open_step(task);
+}
+
 static void cellular_hal_qmi_get_modem_identification (QmiClientDms *dmsClient,
                                                              GAsyncResult *result,
                                                              gpointer  user_data)
@@ -1536,6 +1681,18 @@ static void cellular_hal_qmi_device_open_step( GTask *task )
             pDeviceOpenCtx->uiCurrentStep++;
             /* fall through */
         }
+        case MODEM_OPEN_STATE_NAS_CELL_LOCATION_INFO:
+        {
+            ContextNASInfo   *nasCtx = &(pstQMIContext->nasCtx);
+
+            qmi_client_nas_get_cell_location_info(QMI_CLIENT_NAS(nasCtx->nasClient),
+                                                  NULL,
+                                                  10,
+                                                  NULL,
+                                                  (GAsyncReadyCallback)cellular_qmi_get_cell_location_info,
+                                                  task);
+            return;
+        }
         case MODEM_OPEN_STATE_NOTIFY:
         {
             CellularDeviceContextCBStruct *pstDeviceCtxCB = NULL;
@@ -1664,6 +1821,36 @@ int cellular_hal_qmi_get_modem_firmware_version(char *firmware_version)
     }
 
     return RETURN_ERROR;
+}
+
+int cellular_hal_qmi_get_cell_location_info(CellLocationInfoStruct *loc_info)
+{
+    //Check whether QMI ready or not
+    if( ( NULL != gpstQMIContext ) && \
+        ( NULL != gpstQMIContext->qmiDevice ) && \
+        ( TRUE == qmi_device_is_open( gpstQMIContext->qmiDevice ) ) )
+    {
+        ContextNASInfo    *nasCtx = &(gpstQMIContext->nasCtx);
+    
+        if( NULL != nasCtx->nasClient )
+        {
+            memset( loc_info, 0, sizeof(CellLocationInfoStruct) );
+            loc_info->globalCellId = nasCtx->globalCellId;
+            loc_info->bandInfo = nasCtx->bandInfo;
+            loc_info->servingCellId = nasCtx->servingCellId; 
+        } 
+        else
+        {
+            CELLULAR_HAL_DBG_PRINT("%s - NAS client is not ready \n", __FUNCTION__);
+        }
+    }
+    else
+    {
+        CELLULAR_HAL_DBG_PRINT("%s - QMI Device is not ready  ..cannot populate any info now \n", __FUNCTION__);
+        return RETURN_ERROR;
+    }
+ 
+    return RETURN_OK;      
 }
 
 int cellular_hal_qmi_get_current_modem_interface_status( CellularInterfaceStatus_t *status )

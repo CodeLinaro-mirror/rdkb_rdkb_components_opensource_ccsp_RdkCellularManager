@@ -83,6 +83,7 @@ int cellular_hal_qmi_get_profile_list(CellularProfileStruct **ppstProfileOutput,
 int cellular_hal_qmi_start_network(CellularNetworkIPType_t ip_request_type, CellularProfileStruct *pstProfileInput, CellularNetworkCBStruct *pstCBStruct);
 int cellular_hal_qmi_stop_network(CellularNetworkIPType_t ip_request_type);
 int cellular_hal_qmi_get_signal_info(CellularSignalInfoStruct *signal_info);
+int cellular_hal_qmi_get_cell_location_info(CellLocationInfoStruct *loc_info);
 int cellular_hal_qmi_set_modem_operating_configuration(CellularModemOperatingConfiguration_t modem_operating_config);
 int cellular_hal_qmi_get_packet_statistics( CellularPacketStatsStruct *packet_stats );
 int cellular_hal_qmi_get_current_modem_interface_status( CellularInterfaceStatus_t *status );

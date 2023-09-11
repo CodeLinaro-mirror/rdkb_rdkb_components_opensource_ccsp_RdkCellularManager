@@ -319,6 +319,17 @@ int cellular_hal_get_signal_info(CellularSignalInfoStruct *signal_info)
     return RETURN_OK;
 }
 
+int cellular_hal_get_cell_location_info(CellLocationInfoStruct *loc_info)
+{
+
+#ifdef QMI_SUPPORT
+    //Get Cell Location Info
+    cellular_hal_qmi_get_cell_location_info( loc_info );
+#endif
+  
+    return RETURN_OK; 
+}
+
 int cellular_hal_set_modem_operating_configuration(CellularModemOperatingConfiguration_t modem_operating_config)
 {
 

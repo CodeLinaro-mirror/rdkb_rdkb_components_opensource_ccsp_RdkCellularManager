@@ -328,6 +328,14 @@ typedef  struct
 
 } CellularSignalInfoStruct;
 
+typedef struct
+{
+    unsigned int                         globalCellId;
+    unsigned int                         bandInfo;
+    unsigned int                         servingCellId;
+  
+} CellLocationInfoStruct;
+
 typedef  struct
 {
     char                                    plmn_name[32];
@@ -1363,6 +1371,14 @@ int cellular_hal_stop_network(CellularNetworkIPType_t ip_request_type);
 *
 */
 int cellular_hal_get_signal_info(CellularSignalInfoStruct *signal_info);
+
+ /*
+* @description - This API gets cell location information.                            
+* @return The status of the operation
+* @retval RETURN_OK if successful
+* @retval RETURN_ERR if any error is detected
+*/
+int cellular_hal_get_cell_location_info(CellLocationInfoStruct *loc_info);
 
 /* cellular_hal_set_modem_operating_configuration function */
 /**

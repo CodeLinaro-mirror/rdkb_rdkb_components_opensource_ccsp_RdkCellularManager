@@ -93,6 +93,13 @@ typedef enum _CELLULAR_RADIO_SIGNAL_SUBINFO
 }
 CELLULAR_RADIO_SIGNAL_SUBINFO;
 
+typedef enum _CELL_LOCATION_SUBINFO
+{
+   LOC_SUB_CACHE_VALUE = 0,
+   LOC_NO_SUB_HAL_VALUE
+}
+CELL_LOCATION_SUBINFO;
+
 typedef enum _CELLULAR_INTERFACE_ROAMING_STATUS
 {
    ROAMING_STATUS_HOME = 1,
@@ -359,6 +366,9 @@ _CELLULAR_INTERFACE_INFO
     ULONG                                       ulContextProfileNoOfEntries;
     PCELLULAR_INTERFACE_CONTEXTPROFILE_INFO     pstContextProfileInfo; 
     CELLULAR_INTERFACE_STATS_INFO               stStatsInfo;
+    UINT                                        Global_cell_id;
+    UINT                                        BandInfo;
+    UINT                                        Serving_cell_id;
 }
 CELLULAR_INTERFACE_INFO,  *PCELLULAR_INTERFACE_INFO;
 
@@ -418,6 +428,10 @@ int CellularMgr_ServingSystemInfo( CELLULAR_INTERFACE_INFO  *pstInterfaceInfo, C
 CELLULAR_RADIO_SIGNAL_SUBINFO CellularMgr_GetRadioSignalSubsciptionStatus( void );
 
 int CellularMgr_GetRadioEnvConditions( CELLULAR_INTERFACE_SERVING_INFO *pstServingInfo, CELLULAR_RADIO_SIGNAL_SUBINFO signal );
+
+CELL_LOCATION_SUBINFO CellularMgr_GetCellLocationSubsciptionStatus( void );
+
+int CellularMgr_CellLocationInfo(  CELLULAR_INTERFACE_INFO  *pstInterfaceInfo, CELL_LOCATION_SUBINFO loc );
 
 int CellularMgr_SetModemEnable( BOOLEAN bEnable );
 
