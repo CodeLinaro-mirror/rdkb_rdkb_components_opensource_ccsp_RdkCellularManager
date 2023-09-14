@@ -411,6 +411,21 @@ ANSC_STATUS DmlCellularInitialize ( ANSC_HANDLE  hDml )
 #else
     pstDmlCellular->ulUICCNoOfEntries = 0;
 #endif
+
+#ifdef RDK_SPEEDTEST_LTE
+    // Check if speedtest is enabled
+    char speedtestBuf[2];
+    syscfg_get(NULL, "lte_speedtest_enabled", speedtestBuf, sizeof(speedtestBuf));
+    if(atoi(speedtestBuf) == 1)
+    {
+        pstDmlCellular->X_RDK_SpeedTest_Enable = true;
+    }
+    else
+    {
+        pstDmlCellular->X_RDK_SpeedTest_Enable = false;
+    }
+#endif // RDK_SPEEDTEST_LTE
+  
     /* Assign to master structure */
     pMyObject->pstDmlCellular = pstDmlCellular;
 
@@ -1484,3 +1499,43 @@ void CellularMgr_RebootDevice(void)
     }
 
 }
+
+#ifdef RDK_SPEEDTEST_LTE
+static void* CellularMgr_EnableSpeedTestThread( void* arg )
+{
+    bool* bEnable = (bool*) (arg);
+    CcspTraceInfo(("Successfully pthread created for %s \n", __FUNCTION__));
+
+    //detach thread from caller stack
+    pthread_detach(pthread_self());
+
+    if(*bEnable)
+    {
+        v_secure_system("speedtest-lte-enable.sh true");
+    }
+    else
+    {
+        v_secure_system("speedtest-lte-enable.sh false");
+    }
+
+    CcspTraceInfo(("%s - Exit\n",__FUNCTION__));
+
+    //Cleanup current thread when exit
+    pthread_exit(NULL);
+}
+
+void CellularMgr_EnableSpeedTest( bool bEnable )
+{
+    static bool enableSpeedTest = false;
+    pthread_t tid;
+    int ret;
+
+    enableSpeedTest = bEnable;
+    ret = pthread_create(&tid, NULL, &CellularMgr_EnableSpeedTestThread, &enableSpeedTest);
+    if ( ret != 0 )
+    {
+        CcspTraceError(("%s : Failed to create thread due to returns error: %d\n", ret, __FUNCTION__));
+    }
+
+}
+#endif // RDK_SPEEDTEST_LTE

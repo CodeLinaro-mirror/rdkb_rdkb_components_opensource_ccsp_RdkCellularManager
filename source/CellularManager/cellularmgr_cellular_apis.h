@@ -396,6 +396,9 @@ _CELLULAR_DML_INFO
     ULONG                                  ulAccessPointListLastUpdatedTime;
     ULONG                                  ulAccessPointNoOfEntries;
     PCELLULAR_INTERFACE_ACCESSPOINT_INFO   pstAPInfo;
+#ifdef RDK_SPEEDTEST_LTE  
+    bool                                   X_RDK_SpeedTest_Enable;
+#endif // RDK_SPEEDTEST_LTE
 }
 CELLULAR_DML_INFO,  *PCELLULAR_DML_INFO;
 
@@ -476,5 +479,9 @@ int CellularMgr_GetModemCurrentRadioTechnology( char *pCurrentRAT );
 void CellularMgr_FactoryReset(void);
 
 void CellularMgr_RebootDevice(void);
+
+#ifdef RDK_SPEEDTEST_LTE
+void CellularMgr_EnableSpeedTest( bool bEnable );
+#endif // RDK_SPEEDTEST_LTE
 
 #endif //_CELLULARMGR_CELLULAR_APIS_H_

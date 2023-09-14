@@ -866,6 +866,26 @@
                         </parameters>
                 </object>
             </objects>
+<?ifdef RDK_SPEEDTEST_LTE?>
+            <objects>
+                <object>
+                    <name>X_RDK_SpeedTest</name>
+                    <objectType>object</objectType>
+                    <functions>
+                    <func_GetParamBoolValue>SpeedTest_GetParamBoolValue</func_GetParamBoolValue>
+                    <func_SetParamBoolValue>SpeedTest_SetParamBoolValue</func_SetParamBoolValue>
+                    </functions>
+                    <parameters>
+                        <parameter>
+                            <name>Enable</name>
+                            <type>boolean</type>
+                            <syntax>bool</syntax>
+                            <writable>true</writable>
+                        </parameter>
+                    </parameters>
+                </object>
+            </objects>
+<?endif?>
 <?endif?>
         </object>
     </objects>

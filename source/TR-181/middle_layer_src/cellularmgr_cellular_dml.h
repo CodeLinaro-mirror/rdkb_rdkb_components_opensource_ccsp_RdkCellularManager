@@ -891,4 +891,33 @@ Cellular_AccessPoint_Rollback
         ANSC_HANDLE                 hInsContext
     );
 
+#ifdef RDK_SPEEDTEST_LTE
+/***********************************************************************
+
+ APIs for Object:
+
+    Cellular.X_RDK_SpeedTest.
+
+    *  SpeedTest_GetParamBoolValue
+    *  SpeedTest_SetParamBoolValue
+
+***********************************************************************/
+
+BOOL
+SpeedTest_GetParamBoolValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        BOOL*                       pBool
+    );
+
+BOOL
+SpeedTest_SetParamBoolValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        BOOL                        bValue
+    );
+#endif // RDK_SPEEDTEST_LTE
+
 #endif

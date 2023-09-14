@@ -3246,6 +3246,66 @@ rbusError_t Cellular_AccessPoint_SetParamStringValue_rbus(rbusHandle_t handle, r
     return RBUS_ERROR_SUCCESS;
 }
 
+#ifdef RDK_SPEEDTEST_LTE
+static rbusError_t SpeedTest_GetParamBoolValue_rbus(rbusHandle_t handle, rbusProperty_t property, rbusGetHandlerOptions_t* opts)
+{
+    HandlerContext context = GetPropertyContext(property);
+    PCELLULARMGR_CELLULAR_DATA  pMyObject      =  (PCELLULARMGR_CELLULAR_DATA) g_pBEManager->hCellular;
+    PCELLULAR_DML_INFO          pstDmlCellular =  (PCELLULAR_DML_INFO) pMyObject->pstDmlCellular;
+
+    if (pstDmlCellular == NULL)
+    {
+        return RBUS_ERROR_BUS_ERROR;
+    }
+
+    if(strcmp(context.name, "Enable") == 0)
+    {
+        rbusProperty_SetBoolean(property, pstDmlCellular->X_RDK_SpeedTest_Enable);
+    }
+    else
+    {
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+
+    return RBUS_ERROR_SUCCESS;
+}
+
+rbusError_t SpeedTest_SetParamBoolValue_rbus(rbusHandle_t handle, rbusProperty_t property, rbusSetHandlerOptions_t* opts)
+{
+    HandlerContext context = GetPropertyContext(property);
+    PCELLULARMGR_CELLULAR_DATA  pMyObject      =  (PCELLULARMGR_CELLULAR_DATA) g_pBEManager->hCellular;
+    PCELLULAR_DML_INFO          pstDmlCellular =  (PCELLULAR_DML_INFO) pMyObject->pstDmlCellular;
+
+    if (pstDmlCellular == NULL)
+    {
+        return RBUS_ERROR_BUS_ERROR;
+    }
+
+    if(strcmp(context.name, "Enable") == 0)
+    {
+        bool val;
+
+        rbusValueError_t verr = rbusProperty_GetBooleanEx(property, &val);
+        if(verr != RBUS_VALUE_ERROR_SUCCESS)
+            return RBUS_ERROR_INVALID_INPUT;
+
+        if(val != pstDmlCellular->X_RDK_SpeedTest_Enable)
+        {
+            CellularMgr_EnableSpeedTest(val);
+            pstDmlCellular->X_RDK_SpeedTest_Enable = val;
+        }
+        return RBUS_ERROR_SUCCESS;
+    }
+    else
+    {
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+
+    return RBUS_ERROR_SUCCESS;
+}
+#endif // RDK_SPEEDTEST_LTE
+
+
 rbusError_t registerGeneratedDataElements(rbusHandle_t handle)
 {
     rbusError_t rc;
@@ -3397,7 +3457,10 @@ rbusError_t registerGeneratedDataElements(rbusHandle_t handle)
         {"Device.Cellular.AccessPoint.{i}.Username", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_AccessPoint_GetParamStringValue_rbus, Cellular_AccessPoint_SetParamStringValue_rbus, NULL, NULL, NULL, NULL}},
         {"Device.Cellular.AccessPoint.{i}.Password", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_AccessPoint_GetParamStringValue_rbus, Cellular_AccessPoint_SetParamStringValue_rbus, NULL, NULL, NULL, NULL}},
         {"Device.Cellular.AccessPoint.{i}.X_RDK_IpAddressFamily", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_AccessPoint_GetParamStringValue_rbus, Cellular_AccessPoint_SetParamStringValue_rbus, NULL, NULL, NULL, NULL}},
-        {"Device.Cellular.AccessPoint.{i}.X_RDK_PdpInterfaceConfig", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_AccessPoint_GetParamStringValue_rbus, Cellular_AccessPoint_SetParamStringValue_rbus, NULL, NULL, NULL, NULL}}
+        {"Device.Cellular.AccessPoint.{i}.X_RDK_PdpInterfaceConfig", RBUS_ELEMENT_TYPE_PROPERTY, {Cellular_AccessPoint_GetParamStringValue_rbus, Cellular_AccessPoint_SetParamStringValue_rbus, NULL, NULL, NULL, NULL}},
+#ifdef RDK_SPEEDTEST_LTE
+	{"Device.Cellular.X_RDK_SpeedTest.Enable", RBUS_ELEMENT_TYPE_PROPERTY, {SpeedTest_GetParamBoolValue_rbus, SpeedTest_SetParamBoolValue_rbus, NULL, NULL, NULL, NULL}}
+#endif /* RDK_SPEEDTEST_LTE */
     };
     rc = rbus_regDataElements(handle, ARRAY_SZ(dataElements), dataElements);
     if(rc != RBUS_ERROR_SUCCESS)
