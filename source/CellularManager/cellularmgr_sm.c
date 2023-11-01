@@ -162,6 +162,7 @@ int CellularMgrDeviceOpenStatusCBForSM(char *device_name, char *wan_ifname, Cell
     memset(gpstCellularPolicyCtrl->acWANIfName, 0, sizeof(gpstCellularPolicyCtrl->acWANIfName));
     snprintf(gpstCellularPolicyCtrl->acWANIfName, sizeof(gpstCellularPolicyCtrl->acWANIfName), "%s", wan_ifname);
 
+#if !defined(_SR213_PRODUCT_REQ_)
     if( CELLULAR_MODEM_SET_ONLINE == modem_operating_mode )
     {
         PCELLULAR_DML_INFO  pstDmlCellular = gpstCellularPolicyCtrl->pstDmlCellular; 
@@ -176,6 +177,7 @@ int CellularMgrDeviceOpenStatusCBForSM(char *device_name, char *wan_ifname, Cell
         CellularMgrSMSetCellularEnable(FALSE);
         pstDmlCellular->X_RDK_Enable = FALSE;
     }
+#endif /** !_SR213_PRODUCT_REQ_ */
 
     CcspTraceInfo(("%s - Received Device Open Status - DeviceName[%s] Status[%d] Wwan[%s] IsModemOnline[%d]\n", __FUNCTION__, device_name, device_open_status, wan_ifname, CellularMgrSMGetCellularEnable()));
 

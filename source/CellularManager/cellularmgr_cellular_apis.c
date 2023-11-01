@@ -338,7 +338,20 @@ ANSC_STATUS DmlCellularInitialize ( ANSC_HANDLE  hDml )
     /*
      * Initialize Interface DML
     */
+#if defined(_SR213_PRODUCT_REQ_)
+    /** Cellular Enable param should be persist after reboot use case */
+    char acCellularEnable[8] = {0};
+
     pstDmlCellular->X_RDK_Enable = FALSE;
+    if ( ( syscfg_get( NULL, "cellularmgr_enable", acCellularEnable, sizeof(acCellularEnable)) == 0 ) &&
+         ( 0 == strcmp(acCellularEnable, "true" ) ) )
+    {
+        pstDmlCellular->X_RDK_Enable = TRUE;
+    }
+#else
+    pstDmlCellular->X_RDK_Enable = FALSE;
+#endif /** _SR213_PRODUCT_REQ_ */
+
     pstDmlCellular->X_RDK_Status                 = RDK_STATUS_DOWN;
     pstDmlCellular->X_RDK_ControlInterfaceStatus = CONTROL_STATUS_CLOSED;
     pstDmlCellular->X_RDK_DataInterfaceLink      = DATA_INTERFACE_LINK_RAW_IP;
