@@ -250,18 +250,22 @@ int main(int argc, char* argv[])
 #endif
     syscfg_init();
 
-//Currently we are disabling non-root feature for cellularmanager till this LTE-84 issue get addressed
-#if 0 
-    syscfg_get( NULL, "NonRootSupport", buf, sizeof(buf));
-    if( buf != NULL )  {
-        if (strncmp(buf, "true", strlen("true")) == 0) {
-            init_capability();
-            drop_root_caps(&appcaps);
-            update_process_caps(&appcaps);
-            read_capability(&appcaps);
-        }
+#if defined(_SR213_PRODUCT_REQ_) && defined(LTE_USB_FEATURE_ENABLED)
+    bool blocklist_ret = false;
+    blocklist_ret = isBlocklisted();
+    if(blocklist_ret)
+    {
+        CcspTraceInfo(("NonRoot feature is disabled for RdkCellularManager process\n"));
     }
-#endif
+    else
+    {
+        CcspTraceInfo(("NonRoot feature is enabled, dropping root privileges for RdkCellularManager Process\n"));
+        init_capability();
+        drop_root_caps(&appcaps);
+        update_process_caps(&appcaps);
+        read_capability(&appcaps);
+    }
+#endif /* _SR213_PRODUCT_REQ_ && LTE_USB_FEATURE_ENABLED */
 
     for(idx = 1; idx < argc; idx++)
     {
