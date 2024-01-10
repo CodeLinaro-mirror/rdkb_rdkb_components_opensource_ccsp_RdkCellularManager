@@ -362,6 +362,13 @@ int CellularMgrIPReadyCBForSM( CellularIPStruct *pstIPStruct, CellularDeviceIPRe
         }
     }
 
+    CcspTraceInfo(("%s - Updating Physical Status for '%s' device '%s' interface, Status[%d]\n", __FUNCTION__, gpstCellularPolicyCtrl->acDeviceName, gpstCellularPolicyCtrl->acWANIfName, gpstCellularPolicyCtrl->enDeviceOpenStatus ));
+    if ( CellularMgrUpdatePhyStatus (gpstCellularPolicyCtrl->acWANIfName, gpstCellularPolicyCtrl->enDeviceOpenStatus) != RETURN_OK )
+    {
+        CcspTraceError(("%s - Failed to set Interface Phy status\n", __FUNCTION__));
+        return RETURN_ERROR;
+    }
+
     CcspTraceInfo(("%s - Updating link status to UP for this '%s' interface \n", __FUNCTION__, gpstCellularPolicyCtrl->acWANIfName));
     if ( CellularMgrUpdateLinkStatus (gpstCellularPolicyCtrl->acWANIfName, UP_STR) != RETURN_OK)
     {
@@ -617,13 +624,6 @@ static CellularPolicySmState_t TransitionDeactivated( void )
 
 static CellularPolicySmState_t TransitionDeregistered( void )
 {
-    CcspTraceInfo(("%s - Updating Physical Status for '%s' device '%s' interface, Status[%d]\n", __FUNCTION__, gpstCellularPolicyCtrl->acDeviceName, gpstCellularPolicyCtrl->acWANIfName, gpstCellularPolicyCtrl->enDeviceOpenStatus ));
-    if ( CellularMgrUpdatePhyStatus (gpstCellularPolicyCtrl->acWANIfName, gpstCellularPolicyCtrl->enDeviceOpenStatus) != RETURN_OK )
-    {
-        CcspTraceError(("%s - Failed to set Interface Phy status\n", __FUNCTION__));
-        return RETURN_ERROR;
-    }
-
     gpstCellularPolicyCtrl->enDeviceSlotSelectionStatus = DEVICE_SLOT_STATUS_SELECTING;
     gpstCellularPolicyCtrl->enDeviceNASRegisterStatus   = DEVICE_NAS_STATUS_NOT_REGISTERED;
     gpstCellularPolicyCtrl->enRegisteredService         = CELLULAR_MODEM_REGISTERED_SERVICE_NONE;
@@ -750,15 +750,12 @@ static CellularPolicySmState_t TransitionConnectedStopNetwork( void )
     CcspTraceInfo(("%s %d: Flush the interface list\n", __FUNCTION__, __LINE__));
     v_secure_system("conntrack -F");
 
-    //PhyStatus should be down when we are unable to use Modem
-    if( FALSE == gpstCellularPolicyCtrl->bRDKEnable )
+    //PhyStatus should be down
+    CcspTraceInfo(("%s - Updating physical status to DOWN for this '%s' interface\n", __FUNCTION__, gpstCellularPolicyCtrl->acWANIfName));
+    if ( CellularMgrUpdatePhyStatus (gpstCellularPolicyCtrl->acWANIfName, DEVICE_OPEN_STATUS_NOT_READY) != RETURN_OK)
     {
-        CcspTraceInfo(("%s - Updating physical status to DOWN for this '%s' interface\n", __FUNCTION__, gpstCellularPolicyCtrl->acWANIfName));
-        if ( CellularMgrUpdatePhyStatus (gpstCellularPolicyCtrl->acWANIfName, DEVICE_OPEN_STATUS_NOT_READY) != RETURN_OK)
-        {
-             CcspTraceInfo(("%s %d: Failed to set PhyStatus in Interface table\n", __FUNCTION__, __LINE__));
-        }
-     }
+            CcspTraceInfo(("%s %d: Failed to set PhyStatus in Interface table\n", __FUNCTION__, __LINE__));
+    }
 
     //LinkStatus should be down
     CcspTraceInfo(("%s - Updating link status to DOWN for this '%s' interface \n", __FUNCTION__, gpstCellularPolicyCtrl->acWANIfName));
@@ -964,13 +961,6 @@ static CellularPolicySmState_t StateDeactivated( void )
          ((gpstCellularPolicyCtrl->enDeviceSlotSelectionStatus == DEVICE_SLOT_STATUS_SELECTING) ||
           (gpstCellularPolicyCtrl->enDeviceSlotSelectionStatus == DEVICE_SLOT_STATUS_READY)) )
     {
-        CcspTraceInfo(("%s - Updating Physical Status for '%s' device '%s' interface, Status[%d]\n", __FUNCTION__, gpstCellularPolicyCtrl->acDeviceName, gpstCellularPolicyCtrl->acWANIfName, gpstCellularPolicyCtrl->enDeviceOpenStatus ));
-        if ( CellularMgrUpdatePhyStatus (gpstCellularPolicyCtrl->acWANIfName, gpstCellularPolicyCtrl->enDeviceOpenStatus) != RETURN_OK )
-        {
-            CcspTraceError(("%s - Failed to set Interface Phy status\n", __FUNCTION__));
-            return RETURN_ERROR;
-        }
-        
         //simply move the state to DE-REGISTERED without waiting for slot status. In Deregister state wait for slot & attach
         CcspTraceInfo(("%s %d - State changed to CELLULAR_STATE_DEREGISTERED \n", __FUNCTION__, __LINE__));
         CellularMgrSMSetCurrentState(CELLULAR_STATE_DEREGISTERED);
