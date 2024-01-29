@@ -193,11 +193,14 @@ int CellularMgr_RdkBus_GetParamValuesFromDB( char *pParamName, char *pReturnVal,
     { 
         CcspTraceError(("%s Error %d reading %s\n", __FUNCTION__, retPsmGet, pParamName));
     } 
-    else 
-    { 
+    else
+    {
         /* Copy DB Value */
         snprintf(pReturnVal, returnValLength, "%s", param_value);
-        ((CCSP_MESSAGE_BUS_INFO *)bus_handle)->freefunc(param_value);
+        if(bus_handle != NULL)
+        {
+                ((CCSP_MESSAGE_BUS_INFO *)bus_handle)->freefunc(param_value);
+        }
     } 
 
    return retPsmGet;

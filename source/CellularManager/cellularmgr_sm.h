@@ -51,6 +51,37 @@ typedef  struct
 } 
 CellularMgrSMInputStruct;
 
+/** Policy Control SM */
+typedef  struct
+{
+    CellularPolicySmState_t                   enCurrentSMState;
+    unsigned char                             bRDKEnable;
+    CellularDeviceDetectionStatus_t           enDeviceDetectionStatus;
+    CellularDeviceOpenStatus_t                enDeviceOpenStatus;
+    char                                      acDeviceName[64];
+    char                                      acWANIfName[16];
+    CellularDeviceSlotStatus_t                enDeviceSlotSelectionStatus;
+    unsigned int                              SelectedSlotNumber;
+    CellularDeviceNASStatus_t                 enDeviceNASRegisterStatus;
+    CellularDeviceNASRoamingStatus_t          enDeviceNASRoamingStatus;
+    CellularModemRegisteredServiceType_t      enRegisteredService;
+    CellularDeviceProfileSelectionStatus_t    enDeviceProfileSelectionStatus;
+    char                                      acChoosedProfileName[64];
+    CellularPDPType_t                         enPDPTypeForSelectedProfile;
+    CellularProfileStruct                     stContextProfile;
+    unsigned char                             bIPv4NetworkStartInProgress;
+    CellularDeviceIPReadyStatus_t             enNetworkIPv4IPReadyStatus;
+    CellularIPStruct                          stIPv4Info;
+    CellularNetworkPacketStatus_t             enNetworkIPv4PacketServiceStatus;
+    unsigned char                             bIPv4WaitingForPacketStatus;
+    unsigned char                             bIPv6NetworkStartInProgress;
+    CellularDeviceIPReadyStatus_t             enNetworkIPv6IPReadyStatus;
+    CellularIPStruct                          stIPv6Info;
+    CellularNetworkPacketStatus_t             enNetworkIPv6PacketServiceStatus;
+    unsigned char                             bIPv6WaitingForPacketStatus;
+    PCELLULAR_INTERFACE_INFO                  pCmIfData;
+    PCELLULAR_DML_INFO                        pstDmlCellular;
+} CellularMgrPolicyCtrlSMStruct;
 /**********************************************************************
     GLOBAL or LOCAL DEFINITIONS and STRUCTURE or ENUM DECLARATION
 **********************************************************************/
@@ -76,5 +107,17 @@ int CellularMgrGetCurrentPDPContextStatusInformation( PCELLULAR_INTERFACE_CONTEX
 int cellular_get_serving_info(int *registration_status, int *roaming_status,  int *attach_status);
 
 int CellularMgrGetNetworkRegisteredService( CELLULAR_INTERFACE_REGISTERED_SERVICE_TYPE  *penRegisteredService );
+
+int CellularMgrDeviceSlotStatusCBForSM(char *slot_name, char *slot_type, int slot_num, CellularDeviceSlotStatus_t device_slot_status);
+
+int CellularMgrProfileStatusCBForSM(char *profile_name, CellularPDPType_t  PDPType, CellularDeviceProfileSelectionStatus_t profile_status);
+
+int CellularMgrDeviceRegistrationStatusCBForSM( CellularDeviceNASStatus_t device_registration_status,CellularDeviceNASRoamingStatus_t roaming_status,CellularModemRegisteredServiceType_t registered_service );
+
+int CellularMgrPacketServiceStatusCBForSM( char *device_name, CellularNetworkIPType_t ip_type, CellularNetworkPacketStatus_t packet_service_status );
+
+void Cellular_get_sm_ctx(CellularMgrPolicyCtrlSMStruct *ctx);
+
+int CellularMgrDeviceRemovedStatusCBForSM(char *device_name, CellularDeviceDetectionStatus_t device_detection_status );
 
 #endif //_CELLULARMGR_SM_H_

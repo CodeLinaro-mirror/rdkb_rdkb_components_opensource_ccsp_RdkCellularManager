@@ -52,40 +52,6 @@
 /**********************************************************************
     GLOBAL or LOCAL DEFINITIONS and STRUCTURE or ENUM DECLARATION
 **********************************************************************/
-
-/** Policy Control SM */
-typedef  struct                                     
-{
-    CellularPolicySmState_t                   enCurrentSMState;
-    unsigned char                             bRDKEnable;
-    CellularDeviceDetectionStatus_t           enDeviceDetectionStatus;
-    CellularDeviceOpenStatus_t                enDeviceOpenStatus;     
-    char                                      acDeviceName[64];
-    char                                      acWANIfName[16];
-    CellularDeviceSlotStatus_t                enDeviceSlotSelectionStatus;
-    unsigned int                              SelectedSlotNumber;
-    CellularDeviceNASStatus_t                 enDeviceNASRegisterStatus;
-    CellularDeviceNASRoamingStatus_t          enDeviceNASRoamingStatus;
-    CellularModemRegisteredServiceType_t      enRegisteredService;
-    CellularDeviceProfileSelectionStatus_t    enDeviceProfileSelectionStatus;
-    char                                      acChoosedProfileName[64];
-    CellularPDPType_t                         enPDPTypeForSelectedProfile;
-    CellularProfileStruct                     stContextProfile;
-    unsigned char                             bIPv4NetworkStartInProgress;
-    CellularDeviceIPReadyStatus_t             enNetworkIPv4IPReadyStatus;
-    CellularIPStruct                          stIPv4Info;
-    CellularNetworkPacketStatus_t             enNetworkIPv4PacketServiceStatus;
-    unsigned char                             bIPv4WaitingForPacketStatus;
-    unsigned char                             bIPv6NetworkStartInProgress;
-    CellularDeviceIPReadyStatus_t             enNetworkIPv6IPReadyStatus;
-    CellularIPStruct                          stIPv6Info;
-    CellularNetworkPacketStatus_t             enNetworkIPv6PacketServiceStatus;
-    unsigned char                             bIPv6WaitingForPacketStatus;
-    PCELLULAR_INTERFACE_INFO                  pCmIfData;
-    PCELLULAR_DML_INFO                        pstDmlCellular; 
-
-} CellularMgrPolicyCtrlSMStruct;
-
 /* STATES */
 static CellularPolicySmState_t StateDown( void );                    
 static CellularPolicySmState_t StateDeactivated( void);                        
@@ -119,6 +85,11 @@ static pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
 /**********************************************************************
                 FUNCTION DEFINITION
 **********************************************************************/
+
+void Cellular_get_sm_ctx(CellularMgrPolicyCtrlSMStruct *ctx)
+{
+        memcpy(ctx,gpstCellularPolicyCtrl,sizeof(CellularMgrPolicyCtrlSMStruct));
+}
 
 int CellularMgrDeviceRemovedStatusCBForSM(char *device_name, CellularDeviceDetectionStatus_t device_detection_status )
 {   
