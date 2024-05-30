@@ -1022,6 +1022,7 @@ static void cellular_hal_qmi_get_network_signal_information_cb (QmiClientNas *na
         nasCtx->lte_snr  = (0.1) * ((gdouble)iSNR);
     }
 
+    qmi_message_nas_get_signal_info_output_unref (output); 
     nasCtx->tx_power = 0;
 
     /* Collect TX Power Level */
