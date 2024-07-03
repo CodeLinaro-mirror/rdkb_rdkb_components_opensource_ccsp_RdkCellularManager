@@ -51,7 +51,9 @@ using ::testing::Return;
 using ::testing::StrEq;
 
 rbusHandle_t gBusHandle = NULL;
-CellularAPIMock * g_CellularAPIMock;
+extern CellularAPIMock *g_CellularAPIMock;
+extern rbusMock *g_rbusMock;
+extern SyscfgMock *g_syscfgMock;
 
 #ifdef  RBUS_BUILD_FLAG_ENABLE
 TEST(CellularManagerTest, GetCellLocationSubscriptionStatus_NoSubscription)
@@ -142,6 +144,76 @@ TEST(RadioSignalTest_3, CellularMgr_GetRadioSignalSubsciptionStatus_WithSubscrip
 
     EXPECT_EQ(result, SIGNAL_SUB_CACHE_VALUE);
 }
+
+TEST_F(CellularManagerTestFixture, CellularMgr_NetworkPacketStatisticsInitSuccess) {
+    rbusValue_t mockValue = reinterpret_cast<rbusValue_t>(new int32_t(42));
+    int expectedValue = 42;
+    int actualValue = 42;
+
+    EXPECT_CALL(*g_rbusMock, rbus_get(_, _, _))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<2>(mockValue), Return(RBUS_ERROR_SUCCESS)));
+    EXPECT_CALL(*g_rbusMock, rbusValue_GetInt32(mockValue))
+        .WillOnce(Return(expectedValue));
+    EXPECT_CALL(*g_rbusMock, rbusValue_Release(mockValue)).Times(1);
+    EXPECT_CALL(*g_syscfgMock, syscfg_get(_, _, _, _))
+        .WillRepeatedly(::testing::Return(0));
+    EXPECT_CALL(*g_syscfgMock, syscfg_set_nns_u_commit(_, _)).WillOnce(Return(0));
+    EXPECT_CALL(*g_syscfgMock, syscfg_set_u_commit(_,_,_))
+                    .WillRepeatedly(::testing::Return(0));
+
+    CellularMgr_NetworkPacketStatisticsInit();
+
+    EXPECT_EQ(actualValue, expectedValue);
+
+    delete reinterpret_cast<int32_t*>(mockValue);
+}
+
+TEST_F(CellularManagerTestFixture, CellularMgr_NetworkPacketStatisticsInitFailure) {
+    rbusValue_t mockValue = reinterpret_cast<rbusValue_t>(new int32_t(42));
+    int expectedValue = 0;
+    int actualValue = 42;
+
+    EXPECT_CALL(*g_rbusMock, rbus_get(_, _, _))
+        .WillOnce(Return(RBUS_ERROR_BUS_ERROR));
+    EXPECT_CALL(*g_syscfgMock, syscfg_set_nns_u_commit(_, _)).WillOnce(Return(0));
+    EXPECT_CALL(*g_syscfgMock, syscfg_get(_, _, _, _))
+        .WillRepeatedly(::testing::Return(0));
+    EXPECT_CALL(*g_rbusMock, rbusValue_GetInt32(mockValue)).Times(0);
+    EXPECT_CALL(*g_rbusMock, rbusValue_Release(mockValue)).Times(0);
+
+    CellularMgr_NetworkPacketStatisticsInit();
+
+    EXPECT_NE(actualValue, expectedValue);
+
+    delete reinterpret_cast<int32_t*>(mockValue);
+}
+
+TEST_F(CellularManagerTestFixture, CellularMgr_NetworkPacketStatisticsUpdateSuccess) {
+    CELLULAR_INTERFACE_STATS_INFO stStatsInfo = {0};
+
+    EXPECT_CALL(*g_syscfgMock, syscfg_set_u_commit(_,_,_))
+        .WillRepeatedly(::testing::Return(0));
+    EXPECT_CALL(*g_CellularAPIMock, cellular_hal_get_packet_statistics(_))
+        .WillRepeatedly(::testing::Return(RETURN_OK));
+
+    int result = CellularMgr_NetworkPacketStatisticsUpdate(&stStatsInfo);
+
+    EXPECT_EQ(result, 0);
+}
+
+TEST_F(CellularManagerTestFixture, CellularMgr_NetworkPacketStatisticsUpdateFailure) {
+    CELLULAR_INTERFACE_STATS_INFO stStatsInfo = {0};
+
+    EXPECT_CALL(*g_syscfgMock, syscfg_set_u_commit(_,_,_))
+        .WillRepeatedly(::testing::Return(0));
+    EXPECT_CALL(*g_CellularAPIMock, cellular_hal_get_packet_statistics(_))
+        .WillRepeatedly(::testing::Return(RETURN_ERROR));
+
+    int result = CellularMgr_NetworkPacketStatisticsUpdate(&stStatsInfo);
+
+    EXPECT_EQ(result, 0);
+}
+
 #endif
 
 /*

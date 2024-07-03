@@ -62,6 +62,8 @@ extern "C" {
 #define CELLULARMGR_INFACE_PHY_CONNECTION_STATUS           "Device.Cellular.Interface.%d.X_RDK_PhyConnectedStatus"
 #define CELLULARMGR_INFACE_LINK_AVAILABLE_STATUS           "Device.Cellular.Interface.%d.X_RDK_LinkAvailableStatus"
 
+#define RBUS_DEVICE_MODE          "Device.X_RDKCENTRAL-COM_DeviceControl.DeviceNetworkingMode"
+
 #define  RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL         (10)
 
 typedef enum _CellularMGR_EnumToString{
@@ -113,6 +115,9 @@ int CellularMgr_RBUS_Events_PublishLinkAvailableStatus( unsigned char bPrevLinkS
 int CellularMgr_RBUS_Events_PublishPhyConnectionStatus( unsigned char bPrevPhyState, unsigned char bCurrentPhyState );
 int CellularMgr_RBUS_Events_Publish_X_RDK_Enable( unsigned char bPreviousValue, unsigned char bCurrentValue );
 int CellularMgr_RBUS_Events_PublishInterfaceStatus( CellularInterfaceStatus_t PrevState, CellularInterfaceStatus_t CurrentState );
+rbusError_t CellularMgrDmlSubscriptionHandler(rbusHandle_t handle, rbusEventSubAction_t action, const char* eventName, rbusFilter_t filter, int32_t interval, bool* autoPublish);
+rbusError_t CellularMgr_Device_Mode_RBUS_Events_Handler(rbusHandle_t handle, rbusEvent_t const* event, rbusEventSubscription_t* subscription);
+void* CellularMgr_Device_Mode_RBUS_Handler_Subscribe();
 
 #ifdef __cplusplus
 }

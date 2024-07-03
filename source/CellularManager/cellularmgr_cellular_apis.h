@@ -408,6 +408,30 @@ _CELLULAR_DML_INFO
 }
 CELLULAR_DML_INFO,  *PCELLULAR_DML_INFO;
 
+typedef struct {
+    unsigned long long TotalUserBytesSent;
+    unsigned int TotalUserBytesSentFlag;
+
+    unsigned long long TotalUserBytesReceived;
+    unsigned int TotalUserBytesReceivedFlag;
+
+    unsigned long long GFOUserBytesSent;
+    unsigned int GFOUserBytesSentFlag;
+
+    unsigned long long GFOUserBytesReceived;
+    unsigned int GFOUserBytesReceivedFlag;
+
+    /**
+     * Count of unrecoverable resets.
+     * This value increments each time an unrecoverable reset occurs.
+     * It is used to track the number of such resets that have happened, which could indicate
+     * issues requiring attention. This counter helps in monitoring the stability of the system
+     * and in identifying patterns related to system reliability.
+     */
+    unsigned long long UserResetCount;
+    unsigned int UserResetCountFlag;
+} extender_stats_t;
+
 /**********************************************************************
                 FUNCTION PROTOTYPES
 **********************************************************************/
@@ -485,6 +509,12 @@ int CellularMgr_GetModemCurrentRadioTechnology( char *pCurrentRAT );
 void CellularMgr_FactoryReset(void);
 
 void CellularMgr_RebootDevice(void);
+
+int rbus_get_int32(char * path, int* value);
+
+void CellularMgr_NetworkPacketStatisticsInit(void);
+
+int CellularMgr_NetworkPacketStatisticsUpdate(PCELLULAR_INTERFACE_STATS_INFO pstStatsInfo);
 
 #ifdef RDK_SPEEDTEST_LTE
 void CellularMgr_EnableSpeedTest( bool bEnable );

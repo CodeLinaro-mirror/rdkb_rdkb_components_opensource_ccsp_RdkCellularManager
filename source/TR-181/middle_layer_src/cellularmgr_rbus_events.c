@@ -41,6 +41,8 @@
 
 extern rbusHandle_t gBusHandle;
 char componentName[32] = "CELLULARMANAGER";
+int g_device_mode;
+extern extender_stats_t g_extender_stats;
 
 /* RBUS Subscription Variables List */
 CellularMGR_rbusSubListSt gRBUSSubListSt = {0}; 
@@ -51,7 +53,7 @@ void* CellularMgr_RBUS_Events_Monitor_Thread( void *arg )
     /*We need to check Cell location subscription status after every 5min.
       RBUS_SUBSCRIPTION_PUBLISH_POLLING_INTERVAL is 10sec. 5min = 300sec. So we maintain a counter to make sure after 5min we check for subscription. */
     int count_polling = 0;
-  
+
     //detach thread from caller stack
     pthread_detach(pthread_self());
 
@@ -478,5 +480,143 @@ rbusError_t CellularMgrDmlPublishEventHandler(rbusHandle_t handle, rbusEventSubA
     return RBUS_ERROR_SUCCESS;
 }
 
+/***********************************************************************
+  Event subscription handler API for objects:
+ ***********************************************************************/
+rbusError_t CellularMgrDmlSubscriptionHandler(rbusHandle_t handle, rbusEventSubAction_t action, const char* eventName, rbusFilter_t filter, int32_t interval, bool* autoPublish)
+{
+    if(eventName == NULL)
+    {
+        CcspTraceInfo(("%s %d - Property get name is NULL\n", __FUNCTION__, __LINE__));
+        return RBUS_ERROR_BUS_ERROR;
+    }
+
+    CcspTraceInfo(("%s %d - Event %s has been %s\n", __FUNCTION__, __LINE__, eventName, action == RBUS_EVENT_ACTION_SUBSCRIBE ? "subscribed" : "unsubscribed"));
+
+    if(strstr(eventName, ".TotalUserBytesSent"))
+    {
+        if (interval == 0)
+            return RBUS_ERROR_INVALID_INPUT;
+
+        if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
+        {
+            g_extender_stats.TotalUserBytesSentFlag++;
+            CcspTraceInfo(("%s-%d : TotalUserBytesSent Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, g_extender_stats.TotalUserBytesSentFlag, interval));
+        }
+        else
+        {
+            if (g_extender_stats.TotalUserBytesSentFlag)
+                g_extender_stats.TotalUserBytesSentFlag--;
+            CcspTraceInfo(("%s-%d : TotalUserBytesSent UnSub(%d) \n", __FUNCTION__, __LINE__, g_extender_stats.TotalUserBytesSentFlag));
+        }
+    }
+    else if(strstr(eventName, ".TotalUserBytesReceived"))
+    {
+        if (interval == 0)
+            return RBUS_ERROR_INVALID_INPUT;
+
+        if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
+        {
+            g_extender_stats.TotalUserBytesReceivedFlag++;
+            CcspTraceInfo(("%s-%d : TotalUserBytesReceived Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, g_extender_stats.TotalUserBytesReceivedFlag, interval));
+        }
+        else
+        {
+            if (g_extender_stats.TotalUserBytesReceivedFlag)
+                g_extender_stats.TotalUserBytesReceivedFlag--;
+            CcspTraceInfo(("%s-%d : TotalUserBytesReceived UnSub(%d) \n", __FUNCTION__, __LINE__, g_extender_stats.TotalUserBytesReceivedFlag));
+        }
+    }
+    else if(strstr(eventName, ".GFOUserBytesSent"))
+    {
+        if (interval == 0)
+            return RBUS_ERROR_INVALID_INPUT;
+
+        if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
+        {
+            g_extender_stats.GFOUserBytesSentFlag++;
+            CcspTraceInfo(("%s-%d : GFOUserBytesSent Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, g_extender_stats.GFOUserBytesSentFlag, interval));
+        }
+        else
+        {
+            if (g_extender_stats.GFOUserBytesSentFlag)
+                g_extender_stats.GFOUserBytesSentFlag--;
+            CcspTraceInfo(("%s-%d : GFOUserBytesSent UnSub(%d) \n", __FUNCTION__, __LINE__, g_extender_stats.GFOUserBytesSentFlag));
+        }
+    }
+    else if(strstr(eventName, ".GFOUserBytesReceived"))
+    {
+        if (interval == 0)
+            return RBUS_ERROR_INVALID_INPUT;
+
+        if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
+        {
+            g_extender_stats.GFOUserBytesReceivedFlag++;
+            CcspTraceInfo(("%s-%d : GFOUserBytesReceived Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, g_extender_stats.GFOUserBytesReceivedFlag, interval));
+        }
+        else
+        {
+            if (g_extender_stats.GFOUserBytesReceivedFlag)
+                g_extender_stats.GFOUserBytesReceivedFlag--;
+            CcspTraceInfo(("%s-%d : GFOUserBytesReceived UnSub(%d) \n", __FUNCTION__, __LINE__, g_extender_stats.GFOUserBytesReceivedFlag));
+        }
+    }
+    else if(strstr(eventName, ".UserResetCount"))
+    {
+        *autoPublish = true;
+        if (action == RBUS_EVENT_ACTION_SUBSCRIBE)
+        {
+            g_extender_stats.UserResetCountFlag++;
+            CcspTraceInfo(("%s-%d : UserResetCount Sub(%d) Interval(%d)\n", __FUNCTION__, __LINE__, g_extender_stats.UserResetCountFlag, interval));
+        }
+        else
+        {
+            if (g_extender_stats.UserResetCountFlag)
+                g_extender_stats.UserResetCountFlag--;
+            CcspTraceInfo(("%s-%d : UserResetCount UnSub(%d) \n", __FUNCTION__, __LINE__, g_extender_stats.UserResetCountFlag));
+        }
+    }
+    return RBUS_ERROR_SUCCESS;
+}
+
+rbusError_t CellularMgr_Device_Mode_RBUS_Events_Handler(rbusHandle_t handle, rbusEvent_t const* event, rbusEventSubscription_t* subscription)
+{
+    CELLULAR_INTERFACE_STATS_INFO stStatsInfo;
+
+    CellularMgr_NetworkPacketStatisticsUpdate(&stStatsInfo);
+    if (event->name == NULL)
+    {
+        CcspTraceError(("%s:%d Event name is NULL\n",__FUNCTION__, __LINE__));
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+    rbusValue_t value = rbusObject_GetValue(event->data, NULL );
+    if(!value)
+    {
+        CcspTraceError(("%s:%d FAIL: value is NULL\n",__FUNCTION__, __LINE__));
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+
+    CcspTraceInfo(("%s:%d Rbus event name=%s\n",__FUNCTION__, __LINE__, event->name));
+    if (strcmp(event->name, RBUS_DEVICE_MODE) == 0)
+    {
+        g_device_mode = rbusValue_GetUInt32(value);
+        CcspTraceInfo(("%s: %d\n",RBUS_DEVICE_MODE, g_device_mode));
+    }
+    return RBUS_ERROR_SUCCESS;
+}
+
+void* CellularMgr_Device_Mode_RBUS_Handler_Subscribe()
+{
+    bool ret = false;
+
+    ret = rbusEvent_Subscribe(gBusHandle, RBUS_DEVICE_MODE, CellularMgr_Device_Mode_RBUS_Events_Handler, NULL, 0);
+    if (ret != RBUS_ERROR_SUCCESS)
+    {
+        CcspTraceError(("Rbus events subscribe failed:%s\n", "CellularMgr_Device_Mode_RBUS_Events_Handler"));
+        return NULL;
+    }
+    CcspTraceInfo(("Rbus events subscribe sucess:%s \n", "CellularMgr_Device_Mode_RBUS_Events_Handler"));
+    return gBusHandle;
+}
 
 #endif /*RBUS_BUILD_FLAG_ENABLE*/

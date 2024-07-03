@@ -19,7 +19,7 @@
 [Unit]
 Description=RDK Cellular Manager service
 
-After=utopia.service CcspCrSsp.service PsmSsp.service RdkWanManager.service
+After=CcspPandMSsp.service utopia.service CcspCrSsp.service PsmSsp.service RdkWanManager.service
 
 [Service]
 Type=forking

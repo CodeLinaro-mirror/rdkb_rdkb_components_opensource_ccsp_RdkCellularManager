@@ -1,5 +1,6 @@
 #include <gmock/gmock.h>
 #include "cellmgr_mock.h"
+#include "mocks/cellular_api_mock.h"
 
 #ifndef CELLMGR_FIXTURE_G_MOCK
 #define CELLMGR_FIXTURE_G_MOCK
@@ -20,6 +21,7 @@ rbusMock *g_rbusMock = nullptr;
 AnscWrapperApiMock * g_anscWrapperApiMock = nullptr;
 TraceMock * g_traceMock = nullptr;
 msgpackMock *g_msgpackMock = nullptr;
+CellularAPIMock *g_CellularAPIMock;
 
 CellularManagerTestFixture::CellularManagerTestFixture()
 {
@@ -39,6 +41,7 @@ CellularManagerTestFixture::CellularManagerTestFixture()
     g_anscWrapperApiMock = new AnscWrapperApiMock;
     g_traceMock = new ::testing::NiceMock<TraceMock>();
     g_msgpackMock = new msgpackMock;
+    g_CellularAPIMock = new CellularAPIMock;
 }
 
 CellularManagerTestFixture::~CellularManagerTestFixture()
@@ -59,6 +62,7 @@ CellularManagerTestFixture::~CellularManagerTestFixture()
     delete g_anscWrapperApiMock;
     delete g_traceMock;
     delete g_msgpackMock;
+    delete g_CellularAPIMock;
 
     g_SMPThreadMock = nullptr;
     g_psmMock = nullptr;
@@ -76,7 +80,7 @@ CellularManagerTestFixture::~CellularManagerTestFixture()
     g_anscWrapperApiMock = nullptr;
     g_traceMock = nullptr;
     g_msgpackMock = nullptr;
-    
+    g_CellularAPIMock = nullptr;
 }
 
 void CellularManagerTestFixture::SetUp()

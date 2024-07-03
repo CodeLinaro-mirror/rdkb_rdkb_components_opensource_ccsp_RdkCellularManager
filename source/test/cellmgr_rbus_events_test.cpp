@@ -26,6 +26,8 @@
 #include <experimental/filesystem>
 #include "mocks/cellular_rbusevent_mock.h"
 #include "cellmgr_mock.h"
+#include "mocks/cellular_api_mock.h"
+#include "cellmgr_mock.h"
 #define MOCK_CELLULAR_MGR_RBUS_EVENT_MAIN_2
 
 using namespace std;
@@ -48,6 +50,10 @@ extern CellularMGR_rbusSubListSt gRBUSSubListSt;
 }
 
 extern rbusEventMock * g_rbusEventMock;
+extern rbusMock *g_rbusMock;
+extern SyscfgMock *g_syscfgMock;
+extern CellularAPIMock *g_CellularAPIMock;
+extern rbusHandle_t gBusHandle;
 
 #ifdef RBUS_BUILD_FLAG_ENABLE
 TEST_F (CellularManagerTestFixture, CellularMgr_RBUS_Events_PublishPhyConnectionStatus1)
@@ -306,4 +312,98 @@ TEST (RBUSEventInterface_2, CellularMgr_RBUS_Events_PublishInterfaceStatus5){
         int ret = CellularMgr_RBUS_Events_PublishInterfaceStatus(PrevState,CurrentState);
         EXPECT_EQ(RETURN_OK, ret) ;
 }
+
+TEST_F(CellularManagerTestFixture, CellularMgrDmlSubscriptionHandlerSuccess) {
+    rbusError_t result;
+    rbusHandle_t handle;
+    rbusEventSubAction_t action = RBUS_EVENT_ACTION_SUBSCRIBE;
+    const char* eventName = ".TotalUserBytesSent";
+    rbusFilter_t filter;
+    int32_t interval = 1;
+    bool autoPublish;
+
+    ON_CALL(*g_rbusMock, rbusEvent_Subscribe(_, _, _, _, _))
+        .WillByDefault(Return(RBUS_ERROR_SUCCESS));
+
+    result = CellularMgrDmlSubscriptionHandler(handle, action, eventName, filter, interval, &autoPublish);
+
+    EXPECT_EQ(result, 0);
+}
+
+TEST_F(CellularManagerTestFixture, CellularMgrDmlSubscriptionHandlerFailure) {
+    rbusError_t result;
+    rbusHandle_t handle;
+    rbusEventSubAction_t action = RBUS_EVENT_ACTION_SUBSCRIBE;
+    const char* eventName = ".TotalUserBytesReceived";
+    rbusFilter_t filter;
+    int32_t interval = 0;
+    bool autoPublish;
+
+    ON_CALL(*g_rbusMock, rbusEvent_Subscribe(_, _, _, _, _))
+        .WillByDefault(Return(RBUS_ERROR_BUS_ERROR));
+
+    result = CellularMgrDmlSubscriptionHandler(handle, action, eventName, filter, interval, &autoPublish);
+
+   EXPECT_NE(result, 0);
+}
+
+TEST_F(CellularManagerTestFixture, CellularMgr_Device_Mode_RBUS_Events_Handler_Success) {
+    rbusHandle_t handle;
+    rbusEvent_t event = {.name=RBUS_DEVICE_MODE};
+    rbusEventSubscription_t* subscription;
+    rbusValue_t value = reinterpret_cast<rbusValue_t>(new int32_t(42));
+
+    EXPECT_CALL(*g_syscfgMock, syscfg_set_u_commit(_,_,_))
+        .WillRepeatedly(::testing::Return(0));
+    EXPECT_CALL(*g_CellularAPIMock, cellular_hal_get_packet_statistics(_))
+                .WillRepeatedly(::testing::Return(RETURN_OK));
+    EXPECT_CALL(*g_rbusMock, rbusObject_GetValue(_, _))
+        .Times(1).WillOnce(Return(value));
+    EXPECT_CALL(*g_rbusMock, rbusValue_GetUInt32(_))
+        .WillOnce(Return(5));
+
+    int result = CellularMgr_Device_Mode_RBUS_Events_Handler(handle, &event, subscription);
+
+    EXPECT_EQ(result, 0);
+
+    delete reinterpret_cast<int32_t*>(value);
+}
+
+TEST_F(CellularManagerTestFixture, CellularMgr_Device_Mode_RBUS_Events_Handler_Failure) {
+    rbusHandle_t handle;
+    rbusEvent_t event = {.name=RBUS_DEVICE_MODE};
+    rbusEventSubscription_t* subscription;
+    rbusValue_t value = reinterpret_cast<rbusValue_t>(new int32_t(42));
+
+    EXPECT_CALL(*g_syscfgMock, syscfg_set_u_commit(_,_,_))
+        .WillRepeatedly(::testing::Return(0));
+    EXPECT_CALL(*g_CellularAPIMock, cellular_hal_get_packet_statistics(_))
+                .WillRepeatedly(::testing::Return(RETURN_OK));
+    EXPECT_CALL(*g_rbusMock, rbusObject_GetValue(_, _))
+        .Times(1).WillOnce(Return(nullptr));
+
+    int result = CellularMgr_Device_Mode_RBUS_Events_Handler(handle, &event, subscription);
+
+    EXPECT_NE(result, 0);
+
+   delete reinterpret_cast<int32_t*>(value);
+}
+
+TEST_F(CellularManagerTestFixture, CellularMgr_Device_Mode_RBUS_Handler_Subscribe_Success) {
+    gBusHandle = reinterpret_cast<rbusHandle_t>(0x1234);
+    EXPECT_CALL(*g_rbusMock, rbusEvent_Subscribe(_, _, _, _, _))
+        .WillOnce(Return(RBUS_ERROR_SUCCESS));
+
+   void* result = CellularMgr_Device_Mode_RBUS_Handler_Subscribe();
+   EXPECT_NE(result,nullptr);
+}
+
+TEST_F(CellularManagerTestFixture, CellularMgr_Device_Mode_RBUS_Handler_Subscribe_Failure) {
+    EXPECT_CALL(*g_rbusMock, rbusEvent_Subscribe(_, _, _, _, _))
+        .WillOnce(Return(RBUS_ERROR_BUS_ERROR));
+
+    void* result = CellularMgr_Device_Mode_RBUS_Handler_Subscribe();
+    EXPECT_EQ(result,nullptr);
+}
+
 #endif

@@ -63,6 +63,7 @@ extern CellularMGR_rbusSubListSt gRBUSSubListSt;
 
 rbusHandle_t gBusHandle = NULL;
 char const gComponentID[] = "cellularmgr";
+extern extender_stats_t g_extender_stats;
 
 #define CELLULARMGR_INFACE_TABLE                 "Device.Cellular.Interface."
 #define CELLULARMGR_INFACE_CONTXTPROFILE_TABLE   "Device.Cellular.Interface.%d.X_RDK_ContextProfile."
@@ -186,7 +187,8 @@ rbusError_t cellularmgr_Init()
             CcspTraceError(("%s-%d : Failed to Add UICC Inst(%d) Table(%s) \n", __FUNCTION__, __LINE__, (l+1), CELLULARMGR_UICC_TABLE));
         }
     }
-
+    CellularMgr_NetworkPacketStatisticsInit();
+    CellularMgr_Device_Mode_RBUS_Handler_Subscribe();
     CcspTraceInfo(("%s-%d : Rbus Initialised successfully \n",__FUNCTION__, __LINE__));
     return RBUS_ERROR_SUCCESS;
 }
@@ -1951,8 +1953,7 @@ static rbusError_t X_RDK_Statistics_GetParamUlongValue_rbus(rbusHandle_t handle,
         return RBUS_ERROR_BUS_ERROR;
     }
 
-    CellularMgr_GetNetworkPacketStatisticsInfo( pstStatsInfo );
-
+    CellularMgr_NetworkPacketStatisticsUpdate(pstStatsInfo);
     if(strcmp(context.name, "BytesSent") == 0)
     {
         rbusProperty_SetUInt32(property, pstStatsInfo->BytesSent);
@@ -1984,6 +1985,38 @@ static rbusError_t X_RDK_Statistics_GetParamUlongValue_rbus(rbusHandle_t handle,
     else if(strcmp(context.name, "DownStreamMaxBitRate") == 0)
     {
         rbusProperty_SetUInt32(property, pstStatsInfo->DownStreamMaxBitRate);
+    }
+    else if(strcmp(context.name, "TotalUserBytesSent") == 0)
+    {
+        rbusProperty_SetUInt64(property, g_extender_stats.TotalUserBytesSent);
+    }
+    else if(strcmp(context.name, "TotalUserBytesReceived") == 0)
+    {
+        rbusProperty_SetUInt64(property, g_extender_stats.TotalUserBytesReceived);
+    }
+    else if(strcmp(context.name, "GFOUserBytesSent") == 0)
+    {
+        rbusProperty_SetUInt64(property, g_extender_stats.GFOUserBytesSent);
+    }
+    else if(strcmp(context.name, "GFOUserBytesReceived") == 0)
+    {
+        rbusProperty_SetUInt64(property, g_extender_stats.GFOUserBytesReceived);
+    }
+    else
+    {
+        return RBUS_ERROR_INVALID_INPUT;
+    }
+
+    return RBUS_ERROR_SUCCESS;
+}
+
+static rbusError_t X_RDK_Statistics_UserResetCount_GetParamUlongValue_rbus(rbusHandle_t handle, rbusProperty_t property, rbusGetHandlerOptions_t* opts)
+{
+    HandlerContext context = GetPropertyContext(property);
+
+   if(strcmp(context.name, "UserResetCount") == 0)
+    {
+        rbusProperty_SetUInt64(property, g_extender_stats.UserResetCount);
     }
     else
     {
@@ -3419,6 +3452,11 @@ rbusError_t registerGeneratedDataElements(rbusHandle_t handle)
         {"Device.Cellular.Interface.{i}.X_RDK_Statistics.PacketsReceivedDrop", RBUS_ELEMENT_TYPE_PROPERTY, {X_RDK_Statistics_GetParamUlongValue_rbus, NULL, NULL, NULL, NULL, NULL}},
         {"Device.Cellular.Interface.{i}.X_RDK_Statistics.UpStreamMaxBitRate", RBUS_ELEMENT_TYPE_PROPERTY, {X_RDK_Statistics_GetParamUlongValue_rbus, NULL, NULL, NULL, NULL, NULL}},
         {"Device.Cellular.Interface.{i}.X_RDK_Statistics.DownStreamMaxBitRate", RBUS_ELEMENT_TYPE_PROPERTY, {X_RDK_Statistics_GetParamUlongValue_rbus, NULL, NULL, NULL, NULL, NULL}},
+        {"Device.Cellular.Interface.{i}.X_RDK_Statistics.TotalUserBytesSent", RBUS_ELEMENT_TYPE_PROPERTY, {X_RDK_Statistics_GetParamUlongValue_rbus, NULL, NULL, NULL, CellularMgrDmlSubscriptionHandler, NULL}},
+        {"Device.Cellular.Interface.{i}.X_RDK_Statistics.TotalUserBytesReceived", RBUS_ELEMENT_TYPE_PROPERTY, {X_RDK_Statistics_GetParamUlongValue_rbus, NULL, NULL, NULL, CellularMgrDmlSubscriptionHandler, NULL}},
+        {"Device.Cellular.Interface.{i}.X_RDK_Statistics.GFOUserBytesSent", RBUS_ELEMENT_TYPE_PROPERTY, {X_RDK_Statistics_GetParamUlongValue_rbus, NULL, NULL, NULL, CellularMgrDmlSubscriptionHandler, NULL}},
+        {"Device.Cellular.Interface.{i}.X_RDK_Statistics.GFOUserBytesReceived", RBUS_ELEMENT_TYPE_PROPERTY, {X_RDK_Statistics_GetParamUlongValue_rbus, NULL, NULL, NULL, CellularMgrDmlSubscriptionHandler, NULL}},
+        {"Device.Cellular.Interface.{i}.X_RDK_Statistics.UserResetCount", RBUS_ELEMENT_TYPE_PROPERTY, {X_RDK_Statistics_UserResetCount_GetParamUlongValue_rbus, NULL, NULL, NULL, CellularMgrDmlSubscriptionHandler, NULL}},
 
         {"Device.Cellular.X_RDK_UiccNumberOfEntries", RBUS_ELEMENT_TYPE_PROPERTY, {UiccSlot_GetEntryCount_rbus, NULL, NULL, NULL, NULL, NULL}},
         {"Device.Cellular.X_RDK_Uicc.{i}.", RBUS_ELEMENT_TYPE_TABLE, {NULL, NULL, NULL, NULL, NULL, NULL}},

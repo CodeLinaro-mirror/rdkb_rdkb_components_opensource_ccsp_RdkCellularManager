@@ -7475,7 +7475,7 @@ int cellular_hal_qmi_get_packet_statistics( CellularPacketStatsStruct *packet_st
             task = g_task_new (NULL, NULL, NULL, NULL);
             g_task_set_task_data (task, (gpointer)pNWPktStatsCtx, (GDestroyNotify)cellular_hal_qmi_get_network_packet_stats_context_free);
 
-            //CELLULAR_HAL_DBG_PRINT("%s - Querying Network Packet Statistics Task:0x%p\n",__FUNCTION__,task);
+            CELLULAR_HAL_DBG_PRINT("%s - Querying Network Packet Statistics Task:0x%p\n",__FUNCTION__,task);
             cellular_hal_qmi_get_network_packet_stats_step(task);
 
             //Wait here till stats collection

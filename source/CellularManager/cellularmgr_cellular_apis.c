@@ -70,6 +70,12 @@ extern CellularMGR_rbusSubListSt gRBUSSubListSt;
 #ifndef CELLULAR_MGR_LITE
 #include "cellularmgr_sm.h"
 #endif
+
+#define ROUTER_MODE             0
+extender_stats_t g_extender_stats = {0};
+extern int g_device_mode;
+extern rbusHandle_t gBusHandle;
+
 /**********************************************************************
                 STRUCTURE AND CONSTANT DEFINITIONS
 **********************************************************************/
@@ -1552,3 +1558,101 @@ void CellularMgr_EnableSpeedTest( bool bEnable )
 
 }
 #endif // RDK_SPEEDTEST_LTE
+
+int rbus_get_int32(char * path, int* value)
+{
+    int rc = 0;
+    rbusValue_t rbus_value = NULL;
+
+    rc = rbus_get(gBusHandle, path, &rbus_value);
+    if(rc != RBUS_ERROR_SUCCESS)
+    {
+        CcspTraceInfo(("rbus_get failed for [%s] with error [%d]\n", path, rc));
+        if(rbus_value != NULL)
+            rbusValue_Release(rbus_value);
+        return rc;
+    }
+    *value = rbusValue_GetInt32(rbus_value);
+    CcspTraceInfo(("%s: value is %d", path, *value));
+    rbusValue_Release(rbus_value);
+    return rc;
+}
+
+void CellularMgr_NetworkPacketStatisticsInit(void)
+{
+    char buff[32] = {0};
+
+    rbus_get_int32(RBUS_DEVICE_MODE, &g_device_mode);
+    CcspTraceInfo(("%s: %d\n",RBUS_DEVICE_MODE, g_device_mode));
+
+    /* Check if the marker file exists to determine if this is the first run after boot */
+    if (access("/tmp/CellularMgr_first_time_run_after_boot", F_OK) == 0)
+    {
+        /* Get user reset count from DB */
+        syscfg_get(NULL, "user_reset_count", buff, sizeof(buff));
+        g_extender_stats.UserResetCount = strtoul(buff, NULL, 10);
+    }
+    else
+    {
+        /* Create the marker file for the first run after boot */
+        FILE *file = fopen("/tmp/CellularMgr_first_time_run_after_boot", "w");
+        if (file != NULL)
+            fclose(file);
+    }
+    g_extender_stats.UserResetCount++;
+    syscfg_set_u_commit(NULL, "user_reset_count", g_extender_stats.UserResetCount);
+}
+
+int CellularMgr_NetworkPacketStatisticsUpdate(PCELLULAR_INTERFACE_STATS_INFO pstStatsInfo)
+{
+    int ret;
+
+    ret = CellularMgr_GetNetworkPacketStatisticsInfo(pstStatsInfo);
+    if (pstStatsInfo == NULL || gBusHandle == NULL)
+    {
+        CcspTraceInfo(("%s: pstStatsInfo or gBusHandle is NULL \n",__FUNCTION__));
+        return ret;
+    }
+
+    /* Handle sent and receive variable overflow */
+    if (g_extender_stats.TotalUserBytesSent > pstStatsInfo->BytesSent ||
+        g_extender_stats.TotalUserBytesReceived > pstStatsInfo->BytesReceived)
+    {
+        /* Reset statistics and last values due to overflow */
+        g_extender_stats.TotalUserBytesSent = g_extender_stats.TotalUserBytesReceived = 0;
+        g_extender_stats.GFOUserBytesSent = g_extender_stats.GFOUserBytesReceived = 0;
+
+        /* Increment and update the user reset count */
+        g_extender_stats.UserResetCount++;
+        syscfg_set_u_commit(NULL, "user_reset_count", g_extender_stats.UserResetCount);
+    }
+
+    if (g_extender_stats.TotalUserBytesSent != pstStatsInfo->BytesSent)
+    {
+        if (g_device_mode == ROUTER_MODE)
+        {
+            /* Calculate and update GFO user bytes sent */
+            g_extender_stats.GFOUserBytesSent += (pstStatsInfo->BytesSent - g_extender_stats.TotalUserBytesSent);
+        }
+
+        /* Update total user bytes sent if there is a change */
+        g_extender_stats.TotalUserBytesSent = pstStatsInfo->BytesSent;
+        CcspTraceInfo(("GFOUserBytesSent %u\n TotalUserBytesSent %u\n",
+                       g_extender_stats.GFOUserBytesSent ,g_extender_stats.TotalUserBytesSent));
+    }
+
+    if (g_extender_stats.TotalUserBytesReceived != pstStatsInfo->BytesReceived)
+    {
+        if (g_device_mode == ROUTER_MODE)
+        {
+            /* Calculate and update GFO user bytes received */
+            g_extender_stats.GFOUserBytesReceived += (pstStatsInfo->BytesReceived - g_extender_stats.TotalUserBytesReceived);
+        }
+
+        /* Update total user bytes received if there is a change */
+        g_extender_stats.TotalUserBytesReceived = pstStatsInfo->BytesReceived;
+        CcspTraceInfo(("GFOUserBytesReceived %u\n  TotalUserBytesReceived %u\n",
+                       g_extender_stats.GFOUserBytesReceived , g_extender_stats.TotalUserBytesReceived));
+    }
+    return ret;
+}
