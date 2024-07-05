@@ -54,6 +54,19 @@ AC_ARG_ENABLE([gtestapp],
              [echo "Gtestapp is disabled"])
 AM_CONDITIONAL([WITH_GTEST_SUPPORT], [test x$GTEST_SUPPORT_ENABLED = xtrue])
 
+AC_ARG_ENABLE([unitTestDockerSupport],
+             AS_HELP_STRING([--enable-unitTestDockerSupport],[enable docker support for unit testing (default is no)]),
+             [
+              UNIT_TEST_DOCKER_SUPPORT=""
+               case "${enableval}" in
+                yes) UNIT_TEST_DOCKER_SUPPORT=true;;
+                no) UNIT_TEST_DOCKER_SUPPORT=false;;
+                 *) AC_MSG_ERROR([bad value ${enableval} for --enable-unitTestDockerSupport ]);;
+               esac
+             ],
+             [echo "Docker support is disabled"])
+AM_CONDITIONAL([UNIT_TEST_DOCKER_SUPPORT], [test x$UNIT_TEST_DOCKER_SUPPORT = xtrue])
+
 AC_ARG_ENABLE([cellularmgrlite],
              AS_HELP_STRING([--enable-cellularmgrlite],[enable cellular mgr lite mode (default is no)]),
              [
@@ -192,4 +205,5 @@ AC_CONFIG_FILES(
   Makefile
 )
 AC_SUBST(GTEST_ENABLE_FLAG)
+AC_SUBST(UNIT_TEST_DOCKER_SUPPORT)
 AC_OUTPUT

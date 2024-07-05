@@ -24,13 +24,10 @@
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 #include <experimental/filesystem>
-#include <sysevent/sysevent.h>
-#include "mocks/mock_SMPThread.h"
+#include "mocks/cellular_sm_mock.h"
 #include "cellmgr_mock.h"
 #define MOCK_CELLULAR_RBUS_EVENTS
 #define MOCK_CELLULAR_API
-#define MOCK_CELLULAR_UTILS
-#define MOCK_CELLULAR_HAL
 
 extern "C"
 {
@@ -38,6 +35,8 @@ extern "C"
 #include "cellular_hal.h"
 #include "cellularmgr_cellular_apis.h"
 #include "cellular_hal_qmi_apis.h"
+INT sysevent_fd;
+token_t sysevent_token;
 }
 
 using namespace std;
@@ -51,8 +50,6 @@ extern SMPThreadMock * g_SMPThreadMock;
 CellularMgrPolicyCtrlSMStruct *gpstCellularPolicyCtrl = NULL, ctx;
 extern char         g_Subsystem[32];
 CellularMgrSMInputStruct  pstInput;
-extern int sysevent_fd;
-token_t sysevent_token;
 
 TEST (SMDevRemStatus_1, CellularMgrDeviceRemovedStatusCBForSM)
 {
@@ -402,4 +399,3 @@ TEST (SMStartSM, CellularMgr_Start_State_Machine)
 {
         EXPECT_EQ(RETURN_ERROR, CellularMgr_Start_State_Machine(NULL));
 }
-

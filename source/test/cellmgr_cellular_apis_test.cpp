@@ -37,9 +37,11 @@ extern "C"
 #include "cellularmgr_cellular_apis.h"
 #include "cellularmgr_bus_utils.h"
 #include "cellularmgr_sm.h"
-#include <rbus.h>
+#ifdef RBUS_BUILD_FLAG_ENABLE
+#include <rbus/rbus.h>
 #include "cellularmgr_rbus_events.h"
 extern CellularMGR_rbusSubListSt gRBUSSubListSt;
+#endif
 }
 
 using namespace std;
@@ -48,8 +50,10 @@ using ::testing::_;
 using ::testing::Return;
 using ::testing::StrEq;
 
-extern CellularAPIMock * g_CellularAPIMock;
+rbusHandle_t gBusHandle = NULL;
+CellularAPIMock * g_CellularAPIMock;
 
+#ifdef  RBUS_BUILD_FLAG_ENABLE
 TEST(CellularManagerTest, GetCellLocationSubscriptionStatus_NoSubscription)
 {
     gRBUSSubListSt.stCellLocation.GlobalCellIdSubFlag = false;
@@ -138,6 +142,7 @@ TEST(RadioSignalTest_3, CellularMgr_GetRadioSignalSubsciptionStatus_WithSubscrip
 
     EXPECT_EQ(result, SIGNAL_SUB_CACHE_VALUE);
 }
+#endif
 
 /*
 TEST_F(CellularManagerTestFixture, GetModemControlInterfaceStatus_Success)
@@ -195,4 +200,3 @@ TEST_F (CellularManagerTestFixture, CellularMgr_CellLocationInfo_Test1)
         EXPECT_EQ(cellLocInfo.servingCellId, interfaceInfo.Serving_cell_id);
 }
 */
-

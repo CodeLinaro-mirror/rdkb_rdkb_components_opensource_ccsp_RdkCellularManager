@@ -29,7 +29,6 @@
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 #include <experimental/filesystem>
-#include "mocks/psmHandler_mock.h"
 #include "cellmgr_mock.h"
 
 using namespace std;
@@ -43,7 +42,9 @@ extern "C"
 #include "cellularmgr_bus_utils.h"
 }
 
-extern psmHandlerMock * g_psmHandlerMock;
+ANSC_HANDLE                      bus_handle;
+extern PsmMock * g_psmMock;
+extern BaseAPIMock * g_baseapiMock;
 char g_Subsystem[32] = {0};
 
 TEST (RdkBus_SetParamValuesToDB_Test1, CellularMgr_RdkBus_SetParamValuesToDB)
@@ -56,7 +57,7 @@ TEST (RdkBus_SetParamValuesToDB_Test1, CellularMgr_RdkBus_SetParamValuesToDB)
 TEST_F (CellularManagerTestFixture, CellularMgr_RdkBus_SetParamValuesToDBPositive){
         char pParamName[45] = "dmsb.cellularmanager.profile.default.apn";
         char pParamVal[15] = "VZWINTERNET";
-        EXPECT_CALL(*g_psmHandlerMock, PSM_Set_Record_Value2( _, _, StrEq(pParamName), _, _))
+        EXPECT_CALL(*g_psmMock, PSM_Set_Record_Value2( _, _, StrEq(pParamName), _, _))
         .Times(1)
         .WillOnce(Return(CCSP_SUCCESS));
         EXPECT_EQ(CCSP_SUCCESS, CellularMgr_RdkBus_SetParamValuesToDB(pParamName,pParamVal));
@@ -64,7 +65,7 @@ TEST_F (CellularManagerTestFixture, CellularMgr_RdkBus_SetParamValuesToDBPositiv
 TEST_F (CellularManagerTestFixture, CellularMgr_RdkBus_SetParamValuesToDBFailed){
         char pParamName[45] = "dmsb.cellularmanager.profile.default.apn";
         char pParamVal[15] = "VZWINTERNET";
-        EXPECT_CALL(*g_psmHandlerMock, PSM_Set_Record_Value2( _, _, _, _, _))
+        EXPECT_CALL(*g_psmMock, PSM_Set_Record_Value2( _, _, _, _, _))
         .Times(1)
         .WillOnce(Return(CCSP_FAILURE));
         EXPECT_EQ(CCSP_FAILURE, CellularMgr_RdkBus_SetParamValuesToDB(pParamName,pParamVal));
@@ -93,7 +94,7 @@ TEST_F (CellularManagerTestFixture, CellularMgr_RdkBus_GetParamValuesFromDBFaile
         char pParamName[] = "dmsb.cellularmanager.profile.default.profileName";
         char pParamVal[] = "DefaultProfile";
         int pParamCount = 20;
-        EXPECT_CALL(*g_psmHandlerMock, PSM_Get_Record_Value2( _, _, _, _, _))
+        EXPECT_CALL(*g_psmMock, PSM_Get_Record_Value2( _, _, _, _, _))
         .Times(1)
         .WillOnce(Return(CCSP_FAILURE));
         EXPECT_EQ(CCSP_FAILURE, CellularMgr_RdkBus_GetParamValuesFromDB(pParamName,pParamVal,pParamCount));
@@ -103,7 +104,7 @@ TEST_F (CellularManagerTestFixture, CellularMgr_RdkBus_GetParamValuesFromDBSucce
         char pParamName[] = "dmsb.cellularmanager.profile.default.profileName";
         char pParamVal[] = "DefaultProfile";
         int pParamCount = 80;
-        EXPECT_CALL(*g_psmHandlerMock, PSM_Get_Record_Value2( _, _, StrEq(pParamName), _, _))
+        EXPECT_CALL(*g_psmMock, PSM_Get_Record_Value2( _, _, StrEq(pParamName), _, _))
         .Times(1)
         .WillOnce(::testing::DoAll(
             SetPsmValueArg4(&pParamVal),
@@ -133,7 +134,7 @@ TEST_F (CellularManagerTestFixture, CellularMgr_RdkBus_GetParamValueFailed){
         char  pParamVal[] = "Device.Cellular.Interface.1";
         char pComponentName[] = "eRT.com.cisco.spvtg.ccsp.wanmanager";
         char pComponentPath[] = "/com/cisco/spvtg/ccsp/wanmanager";
-        EXPECT_CALL(*g_psmHandlerMock, CcspBaseIf_getParameterValues( _, _, _, _, _, _, _))
+        EXPECT_CALL(*g_baseapiMock, CcspBaseIf_getParameterValues( _, _, _, _, _, _, _))
         .Times(1)
         .WillOnce(Return(CCSP_FAILURE));
         EXPECT_EQ(RETURN_ERROR, CellularMgr_RdkBus_GetParamValue(pComponentName,pComponentPath,pParamName,pParamVal));
@@ -168,7 +169,7 @@ TEST_F (CellularManagerTestFixture, CellularMgr_RdkBus_SetParamValueSuccess){
         char acCompName[256] = {0};
             snprintf(acCompName, sizeof(acCompName), "%s",pComponentName);
         char* faultParam = nullptr;
-        EXPECT_CALL(*g_psmHandlerMock, CcspBaseIf_setParameterValues( _, StrEq(acCompName), StrEq(pComponentPath), _, _, _, _, true, _))
+        EXPECT_CALL(*g_baseapiMock, CcspBaseIf_setParameterValues( _, StrEq(acCompName), StrEq(pComponentPath), _, _, _, _, true, _))
         .Times(1)
         .WillOnce(::testing::DoAll(
             SetPsmValueArg8(&faultParam),
@@ -228,4 +229,3 @@ TEST_F (CellularManagerTestFixture, CellularMgr_RdkBus_GetParamValueSuccess){
         delete[] pExpectedParamValues;
 }
 */
-

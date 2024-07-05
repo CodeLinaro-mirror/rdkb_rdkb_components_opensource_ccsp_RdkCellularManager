@@ -1,4 +1,4 @@
-#include "mock_SMPThread.h"
+#include "cellular_sm_mock.h"
 
 using namespace std;
 
@@ -41,7 +41,6 @@ extern "C" int CellularMgr_GetActiveCardStatus( CELLULAR_INTERFACE_SIM_STATUS *e
 }
 #endif
 
-#ifdef MOCK_CELLULAR_UTILS
 extern "C" int CellularMgr_Util_SendIPToWanMgr( CellularIPStruct *pstIPStruct )
 {
         if(!g_SMPThreadMock)
@@ -50,7 +49,6 @@ extern "C" int CellularMgr_Util_SendIPToWanMgr( CellularIPStruct *pstIPStruct )
         }
         return g_SMPThreadMock->CellularMgr_Util_SendIPToWanMgr(pstIPStruct);
 }
-#endif
 
 #ifdef MOCK_CELLULAR_RBUS_EVENTS
 extern "C" int CellularMgr_RBUS_Events_PublishInterfaceStatus( CellularInterfaceStatus_t PrevState, CellularInterfaceStatus_t CurrentState )
@@ -81,7 +79,6 @@ extern "C" int CellularMgr_RBUS_Events_PublishLinkAvailableStatus( unsigned char
 }
 #endif
 
-#ifdef MOCK_CELLULAR_HAL
 extern "C" unsigned int cellular_hal_IsModemDevicePresent(void)
 {
         if(!g_SMPThreadMock)
@@ -145,5 +142,3 @@ extern "C" int cellular_hal_open_device(CellularDeviceContextCBStruct *pstDevice
         }
         return g_SMPThreadMock->cellular_hal_open_device(pstDeviceCtxCB);
 }
-#endif
-

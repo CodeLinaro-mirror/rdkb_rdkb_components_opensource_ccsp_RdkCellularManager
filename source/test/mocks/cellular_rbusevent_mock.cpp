@@ -1,6 +1,4 @@
-#include "rbusevent_mock.h"
-#include <rbus.h>
-#include "ansc_platform.h"
+#include "cellular_rbusevent_mock.h"
 
 using namespace std;
 

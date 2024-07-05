@@ -4,14 +4,13 @@ using namespace std;
 
 extern CellularAPIMock * g_CellularAPIMock;
 
-#ifdef MOCK_CELLULAR_HAL_API_2
 extern "C" int cellular_hal_get_cell_location_info(CellLocationInfoStruct *loc_info)
 {
         if(!g_CellularAPIMock)
         {
                 return 0;
         }
-        return g_CellularAPIMock->cellular_hal_qmi_get_cell_location_info(loc_info);
+        return g_CellularAPIMock->cellular_hal_get_cell_location_info(loc_info);
 }
 
 extern "C" int cellular_hal_get_device_imei( char *imei )
@@ -41,6 +40,7 @@ extern "C" int cellular_hal_get_profile_list(CellularProfileStruct **ppstProfile
         return g_CellularAPIMock->cellular_hal_get_profile_list(ppstProfileOutput,profile_count);
 }
 
+#ifdef MOCK_CELLULAR_HAL_API_2
 extern "C" int cellular_hal_profile_create(CellularProfileStruct *pstProfileInput, cellular_device_profile_status_api_callback device_profile_status_cb)
 {
         if(!g_CellularAPIMock)
@@ -49,6 +49,7 @@ extern "C" int cellular_hal_profile_create(CellularProfileStruct *pstProfileInpu
         }
         return g_CellularAPIMock->cellular_hal_profile_create(pstProfileInput,device_profile_status_cb);
 }
+#endif
 
 extern "C" int cellular_hal_profile_delete(CellularProfileStruct *pstProfileInput, cellular_device_profile_status_api_callback device_profile_status_cb)
 {
@@ -212,7 +213,16 @@ extern "C" int cellular_hal_get_current_plmn_information(CellularCurrentPlmnInfo
         return g_CellularAPIMock->cellular_hal_get_current_plmn_information(plmn_info);
 }
 
-extern "C" int cellular_hal_get_available_networks_information(CellularNetworkScanResultInfoStruct **network_info, unsigned int *total_network_count);
+extern "C" int cellular_hal_init(CellularContextInitInputStruct *pstCtxInputStruct)
+{
+        if(!g_CellularAPIMock)
+        {
+                return -1;
+        }
+        return g_CellularAPIMock->cellular_hal_init(pstCtxInputStruct);
+}
+
+extern "C" int cellular_hal_get_available_networks_information(CellularNetworkScanResultInfoStruct **network_info, unsigned int *total_network_count)
 {
         if(!g_CellularAPIMock)
         {
@@ -256,7 +266,6 @@ extern "C" int cellular_hal_get_modem_current_radio_technology( char *current_ra
         }
         return g_CellularAPIMock->cellular_hal_get_modem_current_radio_technology(current_rat);
 }
-#endif
 
 #ifdef MOCK_CELLULAR_MGR_RDKBUS_2
 extern "C" int CellularMgr_RdkBus_GetParamValuesFromDB( char *pParamName, char *pReturnVal, int returnValLength )
@@ -327,3 +336,47 @@ extern "C" CellularPolicySmState_t CellularMgrSMGetCurrentState(void)
 }
 #endif
 
+extern "C" pErr Process_Cellularmgr_WebConfigRequest(void *Data)
+{
+        if(!g_CellularAPIMock)
+        {
+                return 0;
+        }
+        return g_CellularAPIMock->Process_Cellularmgr_WebConfigRequest(Data);
+}
+
+extern "C" void freeResources_CELL(void *arg)
+{
+        if(!g_CellularAPIMock)
+        {
+                return;
+        }
+        return g_CellularAPIMock->freeResources_CELL(arg);
+}
+
+extern "C" celldoc_t* celldoc_convert( const void *buf, size_t len )
+{
+        if(!g_CellularAPIMock)
+        {
+                return 0;
+        }
+        return g_CellularAPIMock->celldoc_convert(buf, len);
+}
+
+extern "C" void celldoc_destroy( celldoc_t *d )
+{
+        if(!g_CellularAPIMock)
+        {
+                return;
+        }
+        return g_CellularAPIMock->celldoc_destroy(d);
+}
+
+extern "C" const char* celldoc_strerror( int errnum )
+{
+        if(!g_CellularAPIMock)
+        {
+                return 0;
+        }
+        return g_CellularAPIMock->celldoc_strerror(errnum);
+}

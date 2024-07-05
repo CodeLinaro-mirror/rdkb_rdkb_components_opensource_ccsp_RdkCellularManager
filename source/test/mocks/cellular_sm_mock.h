@@ -1,5 +1,5 @@
-#ifndef MOCK_PTHREAD_H
-#define MOCK_PTHREAD_H
+#ifndef MOCK_CELLULAR_SM_H
+#define MOCK_CELLULAR_SM_H
 
 
 #include <gtest/gtest.h>

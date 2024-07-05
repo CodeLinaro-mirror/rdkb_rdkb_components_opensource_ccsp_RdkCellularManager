@@ -16,8 +16,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #############################################################################
+if UNIT_TEST_DOCKER_SUPPORT
+SUBDIRS = test
+else
 SUBDIRS = TR-181 CellularManager
-
 if WITH_GTEST_SUPPORT
 SUBDIRS += test
+endif
 endif

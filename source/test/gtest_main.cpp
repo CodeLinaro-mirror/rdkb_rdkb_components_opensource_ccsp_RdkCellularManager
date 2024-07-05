@@ -29,30 +29,6 @@
 #include <gmock/gmock.h>
 #include <iostream>
 
-extern "C"
-{
-#include "cellularmgr_sm.h"
-#include "cellularmgr_rbus_events.h"
-#include "cellularmgr_cellular_apis.h"
-#include "cellularmgr_cellular_internal.h"
-#include "cellularmgr_messagebus_interface.h"
-#include "cellular_hal_utils.h"
-#include "cellular_hal_qmi_apis.h"
-#include "cellularmgr_rbus_dml.h"
-#include "cellularmgr_cellular_dml.h"
-#include "cellularmgr_ssp_internal.h"
-#include "cellularmgr_cellular_webconfig_api.h"
-#include "cellularmgr_cellular_param.h"
-#include "cellularmgr_plugin_main.h"
-#include "cellularmgr_plugin_main_apis.h"
-#include "cellularmgr_utils.h"
-#include "cellularmgr_cellular_helpers.h"
-#include "cellularmgr_rbus_helpers.h"
-#include "cellularmgr_bus_utils.h"
-#include <rbus.h>
-#include "cellular_hal.h"
-}
-
 #define GTEST_DEFAULT_RESULT_FILEPATH "/tmp/Gtest_Report/"
 #define GTEST_DEFAULT_RESULT_FILENAME "RdkCellularManager_gtest_report.xml"
 #define GTEST_REPORT_FILEPATH_SIZE 128

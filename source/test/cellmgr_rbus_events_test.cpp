@@ -24,7 +24,7 @@
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 #include <experimental/filesystem>
-#include "mocks/rbusevent_mock.h"
+#include "mocks/cellular_rbusevent_mock.h"
 #include "cellmgr_mock.h"
 #define MOCK_CELLULAR_MGR_RBUS_EVENT_MAIN_2
 
@@ -39,15 +39,17 @@ extern "C"
 #include "cellularmgr_global.h"
 #include "cellularmgr_cellular_apis.h"
 #include "cellularmgr_cellular_internal.h"
-#include <rbus.h>
+#include <rbus/rbus.h>
 #include <stdio.h>
+#ifdef RBUS_BUILD_FLAG_ENABLE
 #include "cellularmgr_rbus_events.h"
+extern CellularMGR_rbusSubListSt gRBUSSubListSt;
+#endif
 }
 
 extern rbusEventMock * g_rbusEventMock;
 
-extern CellularMGR_rbusSubListSt gRBUSSubListSt;
-
+#ifdef RBUS_BUILD_FLAG_ENABLE
 TEST_F (CellularManagerTestFixture, CellularMgr_RBUS_Events_PublishPhyConnectionStatus1)
 {
         unsigned char bPrevPhyState = 1;
@@ -304,4 +306,4 @@ TEST (RBUSEventInterface_2, CellularMgr_RBUS_Events_PublishInterfaceStatus5){
         int ret = CellularMgr_RBUS_Events_PublishInterfaceStatus(PrevState,CurrentState);
         EXPECT_EQ(RETURN_OK, ret) ;
 }
-
+#endif

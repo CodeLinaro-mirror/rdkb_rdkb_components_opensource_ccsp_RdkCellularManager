@@ -22,55 +22,63 @@ AM_LDFLAGS = -lccsp_common
 AM_CPPFLAGS = -Wall -g -Werror
 AM_CXXFLAGS = -std=c++11
 
+CPPFLAGS += -DRBUS_BUILD_FLAG_ENABLE
+
 ACLOCAL_AMFLAGS = -I m4
 bin_PROGRAMS = RdkCellularManager_gtest.bin
 RdkCellularManager_gtest_bin_CPPFLAGS = -I$(PKG_CONFIG_SYSROOT_DIR)$(includedir)/gtest \
-					-I$(PKG_CONFIG_SYSROOT_DIR)$(includedir)/ccsp \
-					-I$(PKG_CONFIG_SYSROOT_DIR)$(includedir)/glib-2.0 \
-					-I$(PKG_CONFIG_SYSROOT_DIR)$(libdir)/glib-2.0/include \
-					-I$(PKG_CONFIG_SYSROOT_DIR)$(includedir)/libqmi-glib \
-					-I$(PKG_CONFIG_SYSROOT_DIR)$(includedir)/dbus-1.0 \
-					-I$(PKG_CONFIG_SYSROOT_DIR)$(libdir)/dbus-1.0/include \
-					-I$(PKG_CONFIG_SYSROOT_DIR)$(includedir)/libsafec \
-					-I${PKG_CONFIG_SYSROOT_DIR}$(includedir)/rbus \
-					-I${PKG_CONFIG_SYSROOT_DIR}$(includedir)/rtmessage \
-					-I${top_srcdir}/gtest/include \
-					-I${top_srcdir}/source \
-					-I${top_srcdir}/source/include \
-					-I${top_srcdir}/source/CellularManager \
-					-I${top_srcdir}/source/TR-181/include \
-					-I$(top_srcdir)/../hal/include \
-					-I$(top_srcdir)/../CcspCommonLibrary/source/cosa/include/ \
-					-I$(top_srcdir)/../CcspCommonLibrary/source/ccsp/components/include/ \
-					-I${top_srcdir}/source/TR-181/middle_layer_src
+                                        -I$(PKG_CONFIG_SYSROOT_DIR)$(includedir)/ccsp \
+                                        -I$(PKG_CONFIG_SYSROOT_DIR)$(includedir)/glib-2.0 \
+                                        -I$(PKG_CONFIG_SYSROOT_DIR)$(libdir)/glib-2.0/include \
+                                        -I$(PKG_CONFIG_SYSROOT_DIR)$(includedir)/libqmi-glib \
+                                        -I$(PKG_CONFIG_SYSROOT_DIR)$(includedir)/dbus-1.0 \
+                                        -I$(PKG_CONFIG_SYSROOT_DIR)$(libdir)/dbus-1.0/include \
+                                        -I$(PKG_CONFIG_SYSROOT_DIR)$(includedir)/libsafec \
+                                        -I${PKG_CONFIG_SYSROOT_DIR}$(includedir)/rbus \
+                                        -I${PKG_CONFIG_SYSROOT_DIR}$(includedir)/rtmessage \
+                                        -I${top_srcdir}/gtest/include \
+                                        -I${top_srcdir}/source \
+                                        -I${top_srcdir}/source/include \
+                                        -I${top_srcdir}/source/CellularManager \
+                                        -I${top_srcdir}/source/TR-181/include \
+                                        -I$(top_srcdir)/../hal/include \
+                                        -I$(top_srcdir)/../CcspCommonLibrary/source/cosa/include/ \
+                                        -I$(top_srcdir)/../CcspCommonLibrary/source/ccsp/components/include/ \
+                                        -I${top_srcdir}/source/TR-181/middle_layer_src
+
 RdkCellularManager_gtest_bin_SOURCES =  ../CellularManager/cellularmgr_sm.c \
-					../CellularManager/cellularmgr_bus_utils.c \
-					../CellularManager/cellularmgr_cellular_apis.c \
-					../CellularManager/cellularmgr_cellular_internal.c \
-					../CellularManager/cellularmgr_messagebus_interface.c \
-					../CellularManager/cellularmgr_ssp_action.c \
-					../CellularManager/cellular_hal_utils.c \
-					../CellularManager/cellular_hal_qmi_apis.c \
-					../CellularManager/cellular_hal.c \
-					../CellularManager/cellularmgr_ssp_internal.h \
-					../TR-181/middle_layer_src/cellularmgr_cellular_webconfig_api.c \
-					../TR-181/middle_layer_src/cellularmgr_cellular_param.c \
-					../TR-181/middle_layer_src/cellularmgr_plugin_main.c \
-					../TR-181/middle_layer_src/cellularmgr_plugin_main_apis.c \
-					../TR-181/middle_layer_src/cellularmgr_utils.c \
-					../TR-181/middle_layer_src/cellularmgr_cellular_helpers.c \
-					../TR-181/middle_layer_src/cellularmgr_rbus_helpers.c \
-					../TR-181/middle_layer_src/cellularmgr_rbus_events.c \
-					../TR-181/middle_layer_src/cellularmgr_rbus_dml.c \
-					../TR-181/middle_layer_src/cellularmgr_cellular_dml.c \
-					cellmgr_sm_test.cpp \
-					cellmgr_bus_utils_test.cpp \
-					cellmgr_rbus_events_test.cpp \
-					cellmgr_cellular_apis_test.cpp \
-					mocks/mock_SMPThread.cpp \
-					mocks/psmHandler_mock.cpp \
-					mocks/rbusevent_mock.cpp \
-					mocks/cellular_api_mock.cpp \
-					cellmgr_mock.cpp \
-					gtest_main.cpp
-RdkCellularManager_gtest_bin_LDFLAGS = -lgtest -lgmock -lgcov -lccsp_common -ldl -lrbus $(SYSTEMD_LDFLAGS) -lrdkloggers -lsyscfg -lnanomsg -lsysevent -lwebconfig_framework -lmsgpackc -lcurl -ltrower-base64 -lsecure_wrapper -lrtMessage
+                                        ../CellularManager/cellularmgr_bus_utils.c \
+                                        ../CellularManager/cellularmgr_cellular_apis.c \
+                                        ../TR-181/middle_layer_src/cellularmgr_rbus_events.c \
+                                        cellmgr_sm_test.cpp \
+                                        cellmgr_bus_utils_test.cpp \
+                                        cellmgr_cellular_apis_test.cpp \
+                                        cellmgr_rbus_events_test.cpp \
+                                        mocks/cellular_sm_mock.cpp \
+                                        mocks/cellular_api_mock.cpp \
+                                        mocks/cellular_rbusevent_mock.cpp \
+                                        cellmgr_mock.cpp \
+                                        gtest_main.cpp
+
+RdkCellularManager_gtest_bin_LDFLAGS = -lgtest -lgmock -lgcov -ldl -lpthread -lnanomsg -lcurl
+
+if WITH_GTEST_SUPPORT
+if UNIT_TEST_DOCKER_SUPPORT
+RdkCellularManager_gtest_bin_LDADD = \
+    $(HOME)/usr/local/lib/libmock_rbus.la \
+    $(HOME)/usr/local/lib/libmock_webconfigframework.la \
+    $(HOME)/usr/local/lib/libmock_msgpack.la \
+    $(HOME)/usr/local/lib/libmock_sysevent.la \
+    $(HOME)/usr/local/lib/libmock_syscfg.la \
+    $(HOME)/usr/local/lib/libmock_base64.la \
+    $(HOME)/usr/local/lib/libmock_psm.la \
+    $(HOME)/usr/local/lib/libmock_secure_wrapper.la \
+    $(HOME)/usr/local/lib/libmock_ccsp_common.la
+else
+RdkCellularManager_gtest_bin_LDFLAGS += -lmock_rbus $(SYSTEMD_LDFLAGS) -lmock_webconfigframework -lmock_base64 -lmock_sysevent -lmock_syscfg -lmock_secure_wrapper -lmock_ccsp_common -lmock_psm -lmock_msgpack
+endif
+endif
+
+AM_CFLAGS += -fprofile-arcs -ftest-coverage
+AM_CXXFLAGS += -fprofile-arcs -ftest-coverage
+RdkCellularManager_gtest_bin_LDFLAGS += --coverage

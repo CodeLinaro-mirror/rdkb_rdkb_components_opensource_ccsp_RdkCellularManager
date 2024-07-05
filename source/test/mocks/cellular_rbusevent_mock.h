@@ -1,9 +1,9 @@
-#ifndef MOCK_RBUS_H
-#define MOCK_RBUS_H
+#ifndef MOCK_CELLULAR_RBUS_EVENT_H
+#define MOCK_CELLULAR_RBUS_EVENT_H
 
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
-#include <rbus.h>
+#include <rbus/rbus.h>
 #include "ansc_platform.h"
 
 class rbusEventInterface {

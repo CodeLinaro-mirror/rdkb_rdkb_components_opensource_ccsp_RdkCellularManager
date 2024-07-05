@@ -1,5 +1,5 @@
-#ifndef MOCK_CELL_API_H
-#define MOCK_CELL_API_H
+#ifndef MOCK_CELLULAR_API_H
+#define MOCK_CELLULAR_API_H
 
 
 #include <gtest/gtest.h>
@@ -8,13 +8,13 @@
 
 extern "C"
 {
-#include <rbus.h>
 #include "cellular_hal.h"
 #include "cellularmgr_bus_utils.h"
 #include "cellularmgr_sm.h"
 #include "cellularmgr_rbus_events.h"
+#include "cellularmgr_cellular_param.h"
+#include <webconfig_framework.h>
 }
-
 
 class CellularAPIInterface {
 public:
@@ -34,6 +34,11 @@ public:
         virtual int cellular_hal_modem_factory_reset(void)=0;
         virtual int cellular_hal_modem_reset(void)=0;
         virtual int cellular_get_serving_info(int *, int *, int *)=0;
+        virtual pErr Process_Cellularmgr_WebConfigRequest(void *)=0;
+        virtual void freeResources_CELL(void *)=0;
+        virtual celldoc_t* celldoc_convert( const void *, size_t)=0;
+        virtual void celldoc_destroy( celldoc_t *)=0;
+        virtual const char* celldoc_strerror( int )=0;
         virtual unsigned char CellularMgrSMGetCellularEnable(void)=0;
         virtual int cellular_hal_set_modem_operating_configuration(CellularModemOperatingConfiguration_t)=0;
         virtual int cellular_hal_get_device_imei_sv( char *)=0;
@@ -54,7 +59,7 @@ public:
         virtual int cellular_hal_get_modem_preferred_radio_technology(char *)=0;
         virtual int cellular_hal_set_modem_preferred_radio_technology(char *)=0;
         virtual int cellular_hal_get_modem_current_radio_technology(char *)=0;
-
+        virtual int cellular_hal_init(CellularContextInitInputStruct *) = 0;
 };
 
 class CellularAPIMock: public CellularAPIInterface {
@@ -62,6 +67,7 @@ public:
         virtual ~CellularAPIMock() {}
         MOCK_METHOD1(cellular_hal_get_cell_location_info, int(CellLocationInfoStruct *));
         MOCK_METHOD1(cellular_hal_get_device_imei, int( char *));
+        MOCK_METHOD1(cellular_hal_init, int(CellularContextInitInputStruct *));
         MOCK_METHOD0(cellular_hal_IsModemControlInterfaceOpened, unsigned char(void));
         MOCK_METHOD3(CellularMgr_RdkBus_GetParamValuesFromDB, int(char *, char *, int));
         MOCK_METHOD4(pthread_create, int(pthread_t*, const pthread_attr_t*, void* (*)(void*), void*));
@@ -95,7 +101,11 @@ public:
         MOCK_METHOD1(cellular_hal_get_modem_preferred_radio_technology, int(char *));
         MOCK_METHOD1(cellular_hal_set_modem_preferred_radio_technology, int(char *));
         MOCK_METHOD1(cellular_hal_get_modem_current_radio_technology, int(char *));
-
+        MOCK_METHOD2(celldoc_convert, celldoc_t*(const void *, size_t));
+        MOCK_METHOD1(celldoc_destroy, void(celldoc_t *));
+        MOCK_METHOD1(celldoc_strerror, const char*(int));
+        MOCK_METHOD1(Process_Cellularmgr_WebConfigRequest, pErr(void *));
+        MOCK_METHOD1(freeResources_CELL, void(void *));
 };
 
 #endif
