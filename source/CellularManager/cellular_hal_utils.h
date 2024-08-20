@@ -23,6 +23,15 @@
 #include "cellular_hal.h"
 #include <sys/time.h>
 
+#include <glib.h>
+#include <glib/gprintf.h>
+#include <gio/gio.h>
+#include <glib-unix.h>
+
+#ifndef CELLULAR_MGR_LITE
+#include <libqmi-glib.h>
+#endif
+
 /**********************************************************************
                 STRUCTURE AND CONSTANT DEFINITIONS
 **********************************************************************/

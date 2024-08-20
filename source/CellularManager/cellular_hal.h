@@ -50,15 +50,6 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 
-#include <glib.h>
-#include <glib/gprintf.h>
-#include <gio/gio.h>
-#include <glib-unix.h>
-
-#ifndef CELLULAR_MGR_LITE
-#include <libqmi-glib.h>
-#endif
-
 /**********************************************************************
                 STRUCTURE AND CONSTANT DEFINITIONS
 **********************************************************************/
@@ -469,7 +460,9 @@ cellular_hal_IsModemDevicePresent
 /**
 * @description - Initialise the Cellular HAL
 *
-* @param[in] pstCtxInputStruct variable is the Input structure to pass to cellular hal initialization function.
+* @param[in] None
+*
+* @param[out] pstCtxInputStruct variable is a pointer, needs to parse CellularContextInitInputStruct structure to initialization cellular hal.
 * <pre>
 *       The members of the CellularContextInitInputStruct structure are defined below:
 *       enIPFamilyPreference    -   It is a CellularIpFamilyPref_t enum type value that represents the Ipv4 or Ipv6 or dual stack.
@@ -1283,7 +1276,7 @@ typedef  struct
 *                bIsAPNDisabled variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
 *                bIsThisDefaultProfile variable is a Unsigned character datatype. The possible values are TRUE / FALSE.
 * <pre>
-* @param[in] pstCBStruct - Here needs to fill CB function pointer for packet and ip status
+* @param[out] pstCBStruct - Pointer to structure CellularNetworkCBStruct that needs to be updated for packet and ip status
 * <pre>
 *        device_network_ip_ready_cb is from cellular_device_network_ip_ready_api_callback function.
 *            pstIPStruct variable is a structure pointer from CellularIPStruct
