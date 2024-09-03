@@ -64,8 +64,6 @@ RdkCellularManager_gtest_bin_SOURCES =  ../CellularManager/cellularmgr_sm.c \
 
 RdkCellularManager_gtest_bin_LDFLAGS = -lgtest -lgmock -lgcov -ldl -lpthread -lnanomsg -lcurl
 
-if WITH_GTEST_SUPPORT
-if UNIT_TEST_DOCKER_SUPPORT
 RdkCellularManager_gtest_bin_LDADD = \
     $(HOME)/usr/local/lib/libmock_rbus.la \
     $(HOME)/usr/local/lib/libmock_webconfigframework.la \
@@ -76,10 +74,6 @@ RdkCellularManager_gtest_bin_LDADD = \
     $(HOME)/usr/local/lib/libmock_psm.la \
     $(HOME)/usr/local/lib/libmock_secure_wrapper.la \
     $(HOME)/usr/local/lib/libmock_ccsp_common.la
-else
-RdkCellularManager_gtest_bin_LDFLAGS += -lmock_rbus $(SYSTEMD_LDFLAGS) -lmock_webconfigframework -lmock_base64 -lmock_sysevent -lmock_syscfg -lmock_secure_wrapper -lmock_ccsp_common -lmock_psm -lmock_msgpack
-endif
-endif
 
 AM_CFLAGS += -fprofile-arcs -ftest-coverage
 AM_CXXFLAGS += -fprofile-arcs -ftest-coverage
