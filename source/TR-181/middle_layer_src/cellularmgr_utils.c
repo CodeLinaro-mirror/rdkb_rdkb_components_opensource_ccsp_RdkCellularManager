@@ -46,6 +46,7 @@ int CellularMgr_Util_SendIPToWanMgr( CellularIPStruct *pstIPStruct )
     {
         int conn   = -1;
         ipc_msg_payload_t msg;
+        int socket_timeout_ms = DEFAULT_IPC_SOCKET_TIMEOUT;
 
         sz_msg = sizeof(ipc_msg_payload_t);
         memset(&msg, 0, sizeof(ipc_msg_payload_t));
@@ -70,6 +71,10 @@ int CellularMgr_Util_SendIPToWanMgr( CellularIPStruct *pstIPStruct )
             CcspTraceInfo(("%s %d: Failed to create the socket , error = [%d][%s]\n", __FUNCTION__, __LINE__, errno, strerror(errno)));
             return RETURN_ERROR;
         }
+
+        CcspTraceInfo(("[%s %d]  Setting NN_SNDTIMEO, NN_RCVTIMEO to %d ms \n", __FUNCTION__, __LINE__, socket_timeout_ms));
+        nn_setsockopt(sock, NN_SOL_SOCKET, NN_SNDTIMEO, &socket_timeout_ms, sizeof(int));
+        nn_setsockopt(sock, NN_SOL_SOCKET, NN_RCVTIMEO, &socket_timeout_ms, sizeof(int));
 
         conn = nn_connect(sock, WAN_MANAGER_ADDR);
         if (conn < 0)
